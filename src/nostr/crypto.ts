@@ -1,4 +1,5 @@
 import * as nostrTools from 'nostr-tools';
+import { throughExtension } from '../utils/toast';
 // The NIP-44 shipped with the pinned nostr-tools is an early draft: it
 // derives a different key, so what it writes reads as "invalid MAC" in every
 // other client and theirs does the same here — proven by cross-decrypting
@@ -422,7 +423,7 @@ export class ExtensionManager {
         throw new Error('NOSTR extension not found');
       }
       const pubkey = await Promise.race([
-        nostr.getPublicKey(),
+        throughExtension(nostr.getPublicKey(), 'sign-in'),
         new Promise<never>((_, reject) =>
           setTimeout(
             () => reject(new Error(
@@ -471,7 +472,7 @@ export class ExtensionManager {
     }
     try {
       const signed = await Promise.race([
-        nostr.signEvent(event),
+        throughExtension(nostr.signEvent(event), 'signature'),
         new Promise<never>((_, reject) =>
           setTimeout(
             () => reject(new Error(
@@ -510,7 +511,7 @@ export class ExtensionManager {
       if (!nostr) {
         throw new Error('NOSTR extension not found');
       }
-      return await nostr.encrypt(pubkey, plaintext);
+      return await throughExtension(nostr.encrypt(pubkey, plaintext), 'encryption');
     } catch (error) {
       console.error('Failed to encrypt with extension:', error);
       return null;
@@ -526,7 +527,7 @@ export class ExtensionManager {
       if (!nostr) {
         throw new Error('NOSTR extension not found');
       }
-      return await nostr.decrypt(pubkey, ciphertext);
+      return await throughExtension(nostr.decrypt(pubkey, ciphertext), 'decryption');
     } catch (error) {
       console.error('Failed to decrypt with extension:', error);
       return null;
@@ -553,7 +554,7 @@ export class ExtensionManager {
         'messages. Update the extension or switch to one that supports it (e.g. Alby).'
       );
     }
-    return await nostr.nip44.encrypt(pubkey, plaintext);
+    return await throughExtension(nostr.nip44.encrypt(pubkey, plaintext), 'encryption');
   }
 
   /**
@@ -564,7 +565,7 @@ export class ExtensionManager {
     if (!nostr?.nip44?.decrypt) {
       throw new Error('Your NOSTR extension does not support NIP-44 decryption, required for private messages.');
     }
-    return await nostr.nip44.decrypt(pubkey, ciphertext);
+    return await throughExtension(nostr.nip44.decrypt(pubkey, ciphertext), 'decryption');
   }
 
   /**
@@ -577,6 +578,6 @@ export class ExtensionManager {
     if (!nostr?.nip04?.decrypt) {
       throw new Error('Your NOSTR extension cannot read NIP-04 messages');
     }
-    return await nostr.nip04.decrypt(pubkey, ciphertext);
+    return await throughExtension(nostr.nip04.decrypt(pubkey, ciphertext), 'decryption');
   }
 }

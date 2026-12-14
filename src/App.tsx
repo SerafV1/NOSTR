@@ -45,6 +45,7 @@ import { BellIcon, MessageIcon, SettingsIcon, ZapIcon } from './components/Icons
 import SupportersPage from './components/SupportersPage';
 import AccountMenu from './components/AccountMenu';
 import ExtensionSync from './components/ExtensionSync';
+import Toaster from './components/Toaster';
 import { forgetAccount, listAccounts, switchToAccount } from './nostr/accounts';
 import RazrWordmark from './components/RazrWordmark';
 import { decodeLiveNaddr, encodeLiveNaddr } from './utils/liveStream';
@@ -844,6 +845,7 @@ function App() {
       </main>
 
       {isLoggedIn && <ExtensionSync />}
+      <Toaster />
 
       {awaitingSignature > 0 && (
         <div className="signing-banner">

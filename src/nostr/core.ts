@@ -18,6 +18,7 @@ import { invoiceAmountMsats } from '../utils/bolt11';
 import { PAYMENT_TARGETS_KIND, PAYTO_TAG, paytoTags } from '../utils/paymentTargets';
 import { quoteRefRegex } from '../utils/media';
 import { customEmojiMap } from '../utils/customEmoji';
+import { showToast, updateToast, dismissToast, takeExtensionDecline } from '../utils/toast';
 
 /**
  * Core NOSTR protocol operations
@@ -1098,7 +1099,46 @@ export class NostrCore {
     }
   }
 
+  /** A name to say in a notice */
+  private static nameFor(pubkey: string): string {
+    const profile = EventCache.getProfile(pubkey);
+    return profile?.display_name || profile?.name || nip19.npubEncode(pubkey).slice(0, 12) + '…';
+  }
+
+  /**
+   * Muting, unmuting, following and unfollowing all rewrite a whole list and
+   * take seconds — longer with an extension prompt in the middle — with
+   * nothing on screen to say so. Each now says what it is doing and how it
+   * ended. Errors the caller turns into a question of its own (a follow list
+   * that is not there yet) are left to the caller.
+   */
+  private static async announced<T>(
+    work: () => Promise<T>,
+    text: { pending: string; done: string; failed: string },
+    quietFor: string[] = []
+  ): Promise<T> {
+    const id = showToast(text.pending, 'pending');
+    try {
+      const result = await work();
+      updateToast(id, text.done, 'success');
+      return result;
+    } catch (error) {
+      const declined = takeExtensionDecline();
+      const reason = declined || (error instanceof Error ? error.message : '');
+      if (quietFor.includes(reason)) dismissToast(id);
+      else updateToast(id, `${text.failed}${reason ? ` — ${reason}` : ''}`, 'error');
+      throw error;
+    }
+  }
+
   static async blockUser(targetPubkey: string): Promise<boolean> {
+    const name = this.nameFor(targetPubkey);
+    return this.announced(() => this.blockUserQuietly(targetPubkey), {
+      pending: `Muting ${name}…`, done: `Muted ${name}`, failed: `Could not mute ${name}`
+    });
+  }
+
+  private static async blockUserQuietly(targetPubkey: string): Promise<boolean> {
     const ownPubkey = CredentialManager.getPublicKey();
     if (!ownPubkey) throw new Error('Public key not found');
     if (targetPubkey === ownPubkey) throw new Error('You cannot block yourself');
@@ -1116,6 +1156,13 @@ export class NostrCore {
   }
 
   static async unblockUser(targetPubkey: string): Promise<boolean> {
+    const name = this.nameFor(targetPubkey);
+    return this.announced(() => this.unblockUserQuietly(targetPubkey), {
+      pending: `Unmuting ${name}…`, done: `Unmuted ${name}`, failed: `Could not unmute ${name}`
+    });
+  }
+
+  private static async unblockUserQuietly(targetPubkey: string): Promise<boolean> {
     const ownPubkey = CredentialManager.getPublicKey();
     if (!ownPubkey) throw new Error('Public key not found');
 
@@ -1218,6 +1265,16 @@ export class NostrCore {
     targetPubkey: string,
     options: { createIfMissing?: boolean } = {}
   ): Promise<boolean> {
+    const name = this.nameFor(targetPubkey);
+    return this.announced(() => this.followUserQuietly(targetPubkey, options), {
+      pending: `Following ${name}…`, done: `Following ${name}`, failed: `Could not follow ${name}`
+    }, [this.NO_EXISTING_CONTACT_LIST]);
+  }
+
+  private static async followUserQuietly(
+    targetPubkey: string,
+    options: { createIfMissing?: boolean } = {}
+  ): Promise<boolean> {
     const ownPubkey = CredentialManager.getPublicKey();
     if (!ownPubkey) throw new Error('Public key not found');
 
@@ -1240,6 +1297,13 @@ export class NostrCore {
    * Unfollow a pubkey — removes its `p` tag from the contact list (kind 3)
    */
   static async unfollowUser(targetPubkey: string): Promise<boolean> {
+    const name = this.nameFor(targetPubkey);
+    return this.announced(() => this.unfollowUserQuietly(targetPubkey), {
+      pending: `Unfollowing ${name}…`, done: `Unfollowed ${name}`, failed: `Could not unfollow ${name}`
+    });
+  }
+
+  private static async unfollowUserQuietly(targetPubkey: string): Promise<boolean> {
     const ownPubkey = CredentialManager.getPublicKey();
     if (!ownPubkey) throw new Error('Public key not found');
 
