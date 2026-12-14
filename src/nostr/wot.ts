@@ -3,6 +3,14 @@ import { NostrCore, PersistentCache } from './core';
 import { CredentialManager } from './crypto';
 import { getRelayPool } from './relay';
 import { EVENT_KINDS, NostrEventSigned } from '../types';
+import { referenceFollows } from '../utils/tip';
+
+/**
+ * Below this many follows an account's own network says nothing — a new
+ * account, or one like RAZR's that follows nobody, saw 0 beside everyone —
+ * so a known network stands in for it, and the badge says so.
+ */
+const OWN_NETWORK_FROM = 10;
 
 /**
  * Web of trust: how many of the people you follow follow this one.
@@ -26,13 +34,18 @@ const KEEP_AT_MOST = 15000;
  * Stored whole it was seven hundred kilobytes, in a browser store that
  * RAZR has filled before.
  */
-type Stored = { at: number; follows: number; packed: string };
+type Stored = { at: number; follows: number; packed: string; reference?: boolean };
 const PREFIX = 12;
 
-const keyFor = (pubkey: string) => `wot_${pubkey}`;
+// Versioned: scores kept before the known network stood in were all 0 for a
+// new account, and would have stood for half a day
+const keyFor = (pubkey: string) => `wot2_${pubkey}`;
 
 let scores: Map<string, number> | null = null;
 let scoresOwner = '';
+/** Whether the scores come from the known network rather than the account's own */
+let fromReference = false;
+export const wotFromReference = (): boolean => fromReference;
 let working: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
@@ -45,11 +58,14 @@ function loadStored(owner: string): boolean {
     if (prefix && count) scores.set(prefix, Number(count));
   }
   scoresOwner = owner;
+  fromReference = !!stored.reference;
   return true;
 }
 
 async function compute(owner: string): Promise<void> {
-  const follows = await NostrCore.fetchFollowedAccounts();
+  const own = await NostrCore.fetchFollowedAccounts();
+  const reference = own.length < OWN_NETWORK_FROM;
+  const follows = reference ? await referenceFollows(pk => NostrCore.fetchFollowingList(pk)) : own;
   const counted = new Map<string, number>();
   if (follows.length > 0) {
     const latest = new Map<string, NostrEventSigned>();
@@ -69,9 +85,10 @@ async function compute(owner: string): Promise<void> {
   }
   scores = new Map([...counted].map(([pubkey, count]) => [pubkey.slice(0, PREFIX), count]));
   scoresOwner = owner;
+  fromReference = reference;
   const packed = [...scores].sort((a, b) => b[1] - a[1]).slice(0, KEEP_AT_MOST)
     .map(([prefix, count]) => `${prefix}:${count}`).join(',');
-  PersistentCache.set(keyFor(owner), { at: Date.now(), follows: follows.length, packed });
+  PersistentCache.set(keyFor(owner), { at: Date.now(), follows: follows.length, packed, reference });
   for (const listener of listeners) listener();
 }
 

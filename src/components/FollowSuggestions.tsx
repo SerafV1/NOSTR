@@ -3,13 +3,11 @@ import { NostrCore, EventCache, PersistentCache } from '../nostr/core';
 import { getRelayPool } from '../nostr/relay';
 import { looksLikeBot } from '../nostr/botMute';
 import { EVENT_KINDS, NostrEventSigned, UserProfile } from '../types';
-import { TIP_PUBKEY } from '../utils/tip';
+import { referenceFollows } from '../utils/tip';
 import FollowButton from './FollowButton';
 import Pic from './Pic';
 import EmojiText from './EmojiText';
 
-/** Whoever writes RAZR: whose follows seed the ranking while RAZR's own list is empty */
-const DEV_PUBKEY = '5eb2c642d40a58795422121625be7fbe47e8901485a1a8bc01e1907b8aea0a9b';
 
 const CACHE_KEY = 'follow_suggestions';
 const CACHE_FOR_MS = 24 * 60 * 60 * 1000;
@@ -32,8 +30,7 @@ async function rankPopular(): Promise<string[]> {
   const cached = PersistentCache.get<{ at: number; pubkeys: string[] }>(CACHE_KEY);
   if (cached && Date.now() - cached.at < CACHE_FOR_MS && cached.pubkeys.length > 0) return cached.pubkeys;
 
-  let seeds = await NostrCore.fetchFollowingList(TIP_PUBKEY).catch(() => [] as string[]);
-  if (seeds.length === 0) seeds = await NostrCore.fetchFollowingList(DEV_PUBKEY).catch(() => [] as string[]);
+  const seeds = await referenceFollows(pk => NostrCore.fetchFollowingList(pk));
   if (seeds.length === 0) return [];
 
   const lists: NostrEventSigned[] = await getRelayPool()

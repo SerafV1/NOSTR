@@ -1,5 +1,5 @@
 import React from 'react';
-import { useWotScore } from '../nostr/wot';
+import { useWotScore, wotFromReference } from '../nostr/wot';
 import { CredentialManager } from '../nostr/crypto';
 
 /**
@@ -10,9 +10,11 @@ const WotBadge: React.FC<{ pubkey: string; long?: boolean }> = ({ pubkey, long }
   const score = useWotScore(pubkey);
   if (score === null || pubkey === CredentialManager.getPublicKey()) return null;
   const level = score === 0 ? 'none' : score < 3 ? 'low' : score < 10 ? 'mid' : 'high';
-  const title = score === 0
-    ? 'Nobody you follow follows them'
-    : `Followed by ${score} ${score === 1 ? 'person' : 'people'} you follow`;
+  // Judged by a known network while this account follows too few to judge by
+  const who = wotFromReference()
+    ? { one: 'well-known nostr user', many: 'well-known nostr users', none: 'No well-known nostr user follows them' }
+    : { one: 'person you follow', many: 'people you follow', none: 'Nobody you follow follows them' };
+  const title = score === 0 ? who.none : `Followed by ${score} ${score === 1 ? who.one : who.many}`;
   return (
     <span className={`wot-badge wot-${level}`} title={title}>
       {long ? title : `◆ ${score}`}
