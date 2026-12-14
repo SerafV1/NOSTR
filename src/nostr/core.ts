@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { nip19 } from 'nostr-tools';
 import { isQuoteOf, directParentId, targetOfResponse } from '../utils/threads';
-import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent } from './botMute';
+import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings } from './botMute';
 import { NostrCrypto, CredentialManager, ExtensionManager } from './crypto';
 import { getRelayPool, RelayPool, DEFAULT_RELAYS, restRelay, isRelayResting } from './relay';
 import { replyTags } from './replyTags';
@@ -789,9 +789,33 @@ export class NostrCore {
     let found = false;
     const follows = () => this.getCachedFollowedAccounts();
     for (const event of events) {
-      if (noteSpamEvent(event, follows)) found = true;
+      if (noteSpamEvent(event, follows)) {
+        found = true;
+        this.queueBotForMuteList(event.pubkey);
+      }
     }
     if (found) this.announceMutes();
+  }
+
+  /**
+   * Newly hidden bots, on their way to the nostr mute list when that was
+   * asked for. Gathered for a few seconds and written in one go: a thread
+   * full of them is one signature, not one each.
+   */
+  private static botsForMuteList = new Set<string>();
+  private static botMuteTimer: ReturnType<typeof setTimeout> | null = null;
+
+  static queueBotForMuteList(pubkey: string): void {
+    if (!readBotSettings().publish || !CredentialManager.canSign()) return;
+    this.botsForMuteList.add(pubkey);
+    if (this.botMuteTimer) return;
+    this.botMuteTimer = setTimeout(() => {
+      this.botMuteTimer = null;
+      const batch = [...this.botsForMuteList];
+      this.botsForMuteList.clear();
+      // Still hidden here if it fails; the next one tries again
+      this.restoreMutes(batch).catch(error => console.warn('[Bots] Could not add to the mute list:', error));
+    }, 5000);
   }
 
   /** Something changed what is hidden — the bot settings — so say so */
@@ -3709,6 +3733,7 @@ export class EventCache {
     // A bot is known for one the moment its profile is read
     if (noteBotProfile(profile, () => NostrCore.getCachedFollowedAccounts())) {
       NostrCore.refreshMutes();
+      NostrCore.queueBotForMuteList(profile.pubkey);
     }
   }
 

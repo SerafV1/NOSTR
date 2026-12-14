@@ -33,7 +33,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relaysConnected, everyone.length]);
 
-  const change = (changes: { enabled?: boolean; byName?: boolean; spam?: boolean }) => {
+  const change = (changes: { enabled?: boolean; byName?: boolean; spam?: boolean; publish?: boolean }) => {
     setBotMuting(changes);
     if (changes.enabled !== false) NostrCore.scanKnownProfilesForBots();
     else NostrCore.refreshMutes();
@@ -112,6 +112,19 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
         <span className="bot-option-hint">
           a reply or mention with a link, from an account with no profile, written in disguised letters
           (“EТhereum”), or in the words wallet scams use (airdrop, eligibility, claim your allocation)
+        </span>
+      </label>
+
+      <label className={`bot-option ${settings.enabled ? '' : 'disabled'}`}>
+        <input
+          type="checkbox"
+          checked={settings.publish}
+          disabled={!settings.enabled}
+          onChange={e => change({ publish: e.target.checked })}
+        />
+        Also add each new one to my nostr mute list
+        <span className="bot-option-hint">
+          so other clients hide them too — signed in a batch every few seconds; with an extension, each batch asks to be approved
         </span>
       </label>
 

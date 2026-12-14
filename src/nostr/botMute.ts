@@ -26,6 +26,12 @@ interface BotSettings {
    * one a link to a fake airdrop under whatever note it lands on.
    */
   spam: boolean;
+  /**
+   * Also put each newly hidden one on the nostr mute list, so every client
+   * hides it. That is a signature, and through an extension a prompt, so
+   * it is asked for rather than assumed.
+   */
+  publish: boolean;
   /** pubkey → name when hidden, for the settings page */
   hidden: Record<string, string>;
   /** Let through by hand */
@@ -34,7 +40,7 @@ interface BotSettings {
   why?: Record<string, string>;
 }
 
-const DEFAULTS: BotSettings = { enabled: true, byName: false, spam: true, hidden: {}, allowed: [] };
+const DEFAULTS: BotSettings = { enabled: true, byName: false, spam: true, publish: false, hidden: {}, allowed: [] };
 
 const keyFor = (pubkey: string) => `razr_bot_mute_${pubkey}`;
 
@@ -164,7 +170,7 @@ export function noteSpamEvent(event: NostrEventSigned, follows: () => string[]):
   return true;
 }
 
-export function setBotMuting(changes: Partial<Pick<BotSettings, 'enabled' | 'byName' | 'spam'>>): void {
+export function setBotMuting(changes: Partial<Pick<BotSettings, 'enabled' | 'byName' | 'spam' | 'publish'>>): void {
   writeBotSettings({ ...readBotSettings(), ...changes });
 }
 
