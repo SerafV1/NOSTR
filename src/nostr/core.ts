@@ -8,6 +8,7 @@ import {
 } from '../types';
 import { nip19 } from 'nostr-tools';
 import { isQuoteOf, directParentId, targetOfResponse } from '../utils/threads';
+import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot } from './botMute';
 import { NostrCrypto, CredentialManager, ExtensionManager } from './crypto';
 import { getRelayPool, RelayPool, DEFAULT_RELAYS, restRelay, isRelayResting } from './relay';
 import { replyTags } from './replyTags';
@@ -753,10 +754,44 @@ export class NostrCore {
     const stored = PersistentCache.get<NostrEventSigned>(
       this.listCacheKey(EVENT_KINDS.MUTE_LIST, ownPubkey)
     );
-    this.mutedCache = new Set(
-      (stored?.tags || []).filter(t => t[0] === 'p' && t[1]).map(t => t[1])
-    );
+    this.mutedCache = new Set([
+      ...(stored?.tags || []).filter(t => t[0] === 'p' && t[1]).map(t => t[1]),
+      // Accounts that say they are bots, hidden here without a signature
+      // (see botMute) — the same set, so every place a mute reaches, they go
+      ...hiddenBots()
+    ]);
     return this.mutedCache;
+  }
+
+  /** Only the nostr mute list itself, without the bots hidden in this browser */
+  static getMuteListPubkeys(): Set<string> {
+    const ownPubkey = CredentialManager.getPublicKey();
+    if (!ownPubkey) return new Set();
+    const stored = PersistentCache.get<NostrEventSigned>(
+      this.listCacheKey(EVENT_KINDS.MUTE_LIST, ownPubkey)
+    );
+    return new Set((stored?.tags || []).filter(t => t[0] === 'p' && t[1]).map(t => t[1]));
+  }
+
+  /** Something changed what is hidden — the bot settings — so say so */
+  static refreshMutes(): void {
+    this.announceMutes();
+  }
+
+  /**
+   * Look through every profile already in this browser for bots. Profiles
+   * read on an earlier visit come back from storage, not through
+   * addProfile, so a bot met yesterday would otherwise go unnoticed until
+   * its profile was fetched again.
+   */
+  static scanKnownProfilesForBots(): number {
+    let found = 0;
+    const follows = () => this.getCachedFollowedAccounts();
+    for (const profile of EventCache.getAllProfiles()) {
+      if (noteBotProfile(profile, follows)) found++;
+    }
+    this.announceMutes();
+    return found;
   }
 
   static isBlocked(pubkey: string): boolean {
@@ -919,6 +954,14 @@ export class NostrCore {
   static async unblockUser(targetPubkey: string): Promise<boolean> {
     const ownPubkey = CredentialManager.getPublicKey();
     if (!ownPubkey) throw new Error('Public key not found');
+
+    // Hidden as a bot, not on the list: unmuting lets it through, and there
+    // is nothing to sign
+    if (isHiddenBot(targetPubkey) && !this.getMuteListPubkeys().has(targetPubkey)) {
+      allowBot(targetPubkey);
+      this.announceMutes();
+      return true;
+    }
 
     const { event: existing, safe } = await this.resolveListBase(EVENT_KINDS.MUTE_LIST, ownPubkey);
     if (!existing) {
@@ -3595,6 +3638,10 @@ export class EventCache {
   static addProfile(profile: UserProfile): void {
     this.profiles().set(profile.pubkey, profile);
     this.schedulePersist();
+    // A bot is known for one the moment its profile is read
+    if (noteBotProfile(profile, () => NostrCore.getCachedFollowedAccounts())) {
+      NostrCore.refreshMutes();
+    }
   }
 
   static getProfile(pubkey: string): UserProfile | null {

@@ -1,0 +1,142 @@
+import React, { useEffect, useState } from 'react';
+import { NostrCore, EventCache } from '../nostr/core';
+import { readBotSettings, setBotMuting, allowBot, hideBotAgain } from '../nostr/botMute';
+import { UserProfile } from '../types';
+import { formatAddress } from '../utils/helpers';
+import EmojiText from './EmojiText';
+import Pic from './Pic';
+
+/**
+ * Bots hidden without being muted one by one, and the way to let any of
+ * them back (see nostr/botMute).
+ */
+const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }) => {
+  const [settings, setSettings] = useState(() => readBotSettings());
+  const [profiles, setProfiles] = useState<Map<string, UserProfile>>(new Map());
+  const [adding, setAdding] = useState(false);
+  const [note, setNote] = useState('');
+
+  const reload = () => setSettings({ ...readBotSettings() });
+
+  useEffect(() => {
+    // Bots met on an earlier visit are in storage, not yet looked at
+    if (readBotSettings().enabled) NostrCore.scanKnownProfilesForBots();
+    reload();
+    return NostrCore.onMutesChanged(reload);
+  }, []);
+
+  const everyone = [...Object.keys(settings.hidden)];
+  useEffect(() => {
+    if (!relaysConnected || everyone.length === 0) return;
+    setProfiles(new Map(everyone.map(pk => [pk, EventCache.getProfile(pk)]).filter(([, p]) => p) as [string, UserProfile][]));
+    NostrCore.fetchProfiles(everyone).then(found => setProfiles(prev => new Map([...prev, ...found])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [relaysConnected, everyone.length]);
+
+  const change = (changes: { enabled?: boolean; byName?: boolean }) => {
+    setBotMuting(changes);
+    if (changes.enabled !== false) NostrCore.scanKnownProfilesForBots();
+    else NostrCore.refreshMutes();
+    reload();
+  };
+
+  const allowed = new Set(settings.allowed);
+  const hidden = everyone.filter(pk => !allowed.has(pk));
+  const letThrough = everyone.filter(pk => allowed.has(pk));
+
+  const addToMuteList = async () => {
+    setAdding(true);
+    setNote('');
+    try {
+      const added = await NostrCore.restoreMutes(hidden);
+      setNote(added > 0
+        ? `${added} added to your nostr mute list — other clients will hide them too.`
+        : 'They are all on your mute list already.');
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : 'The mute list could not be updated.');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const row = (pubkey: string, action: React.ReactNode) => {
+    const profile = profiles.get(pubkey);
+    const name = profile?.display_name || profile?.name || settings.hidden[pubkey] || formatAddress(pubkey);
+    return (
+      <div key={pubkey} className="muted-row">
+        <span className="muted-person">
+          {profile?.picture
+            ? <Pic src={profile.picture} className="muted-avatar" width={40} height={40} />
+            : <span className="muted-avatar-placeholder">{name.charAt(0).toUpperCase()}</span>}
+          <span className="muted-name"><EmojiText text={name} emojis={profile?.emojis} /></span>
+        </span>
+        {action}
+      </div>
+    );
+  };
+
+  return (
+    <div className="bot-settings">
+      <h2>Bots</h2>
+      <p className="settings-description">
+        Accounts that say they are bots (<code>"bot": true</code> in their profile, NIP-24) are hidden
+        everywhere a mute reaches — replies, feeds, notifications, messages and stream chat — as soon as
+        their profile is seen. Nothing is signed or published; accounts you follow are never hidden.
+      </p>
+
+      <label className="bot-option">
+        <input type="checkbox" checked={settings.enabled} onChange={e => change({ enabled: e.target.checked })} />
+        Hide bots automatically
+      </label>
+      <label className={`bot-option ${settings.enabled ? '' : 'disabled'}`}>
+        <input
+          type="checkbox"
+          checked={settings.byName}
+          disabled={!settings.enabled}
+          onChange={e => change({ byName: e.target.checked })}
+        />
+        Also hide accounts whose name ends in “bot”
+        <span className="bot-option-hint">for bots that do not say so in their profile — may catch a person now and then</span>
+      </label>
+
+      {settings.enabled && (
+        <>
+          <h3>Hidden ({hidden.length})</h3>
+          {hidden.length === 0 ? (
+            <p className="settings-description">No bots met yet. They are listed here as they turn up.</p>
+          ) : (
+            <>
+              <div className="muted-list">
+                {hidden.map(pk => row(pk, (
+                  <button type="button" className="btn btn-secondary btn-small" onClick={() => { allowBot(pk); NostrCore.refreshMutes(); reload(); }}>
+                    Let through
+                  </button>
+                )))}
+              </div>
+              <button type="button" className="btn btn-secondary btn-small bot-publish" onClick={addToMuteList} disabled={adding}>
+                {adding ? 'Adding…' : 'Add them to my nostr mute list'}
+              </button>
+              <p className="bot-option-hint">So other clients hide them too. One signature.</p>
+              {note && <p className="settings-description">{note}</p>}
+            </>
+          )}
+
+          {letThrough.length > 0 && (
+            <>
+              <h3>Let through ({letThrough.length})</h3>
+              <div className="muted-list">
+                {letThrough.map(pk => row(pk, (
+                  <button type="button" className="btn btn-secondary btn-small" onClick={() => { hideBotAgain(pk); NostrCore.refreshMutes(); reload(); }}>
+                    Hide again
+                  </button>
+                )))}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default BotSettings;

@@ -10283,3 +10283,39 @@ body:has(.live-chat-dock) .inline-stream-playing.docked {
 .chat-overlay .live-chat-empty {
   display: none;
 }
+
+/* Settings → Bots */
+.bot-settings h3 {
+  margin: var(--spacing-lg) 0 var(--spacing-sm);
+  font-size: 1rem;
+}
+
+.bot-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: var(--spacing-sm) 0;
+  cursor: pointer;
+}
+
+.bot-option.disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bot-option-hint {
+  flex-basis: 100%;
+  margin-left: 26px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.bot-publish {
+  margin-top: var(--spacing-md);
+}
+
+.bot-publish + .bot-option-hint {
+  margin-left: 0;
+  margin-top: 4px;
+}

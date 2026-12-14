@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import RelaySettings from './RelaySettings';
 import MediaServerSettings from './MediaServerSettings';
 import MutedSettings from './MutedSettings';
+import BotSettings from './BotSettings';
 import BackupSettings from './BackupSettings';
 import WalletSettings from './WalletSettings';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -18,6 +19,8 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
     ? 'media'
     : location.pathname.endsWith('/muted')
       ? 'muted'
+      : location.pathname.endsWith('/bots')
+        ? 'bots'
       : location.pathname.endsWith('/wallet')
         ? 'wallet'
         : location.pathname.endsWith('/backup') ? 'backup' : 'relays';
@@ -47,6 +50,12 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
             Muted
           </Link>
           <Link
+            to="/settings/bots"
+            className={`settings-tab ${section === 'bots' ? 'active' : ''}`}
+          >
+            Bots
+          </Link>
+          <Link
             to="/settings/wallet"
             className={`settings-tab ${section === 'wallet' ? 'active' : ''}`}
           >
@@ -63,6 +72,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
         {section === 'relays' && <RelaySettings />}
         {section === 'media' && <MediaServerSettings />}
         {section === 'muted' && <MutedSettings relaysConnected={relaysConnected} />}
+        {section === 'bots' && <BotSettings relaysConnected={relaysConnected} />}
         {section === 'wallet' && <WalletSettings />}
         {section === 'backup' && <BackupSettings />}
       </div>

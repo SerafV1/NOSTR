@@ -19,7 +19,7 @@ interface MutedSettingsProps {
  * somewhere else entirely.
  */
 const MutedSettings: React.FC<MutedSettingsProps> = ({ relaysConnected }) => {
-  const [muted, setMuted] = useState<string[]>(() => [...NostrCore.getBlockedPubkeys()]);
+  const [muted, setMuted] = useState<string[]>(() => [...NostrCore.getMuteListPubkeys()]);
   const [profiles, setProfiles] = useState<Map<string, UserProfile>>(new Map());
   const [working, setWorking] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,12 +40,13 @@ const MutedSettings: React.FC<MutedSettingsProps> = ({ relaysConnected }) => {
     // Names for what is already known locally, without waiting on the list
     // itself to be re-read — that round trip can outlast the visit, and it
     // left every row showing a shortened key
-    loadProfiles([...NostrCore.getBlockedPubkeys()]);
+    loadProfiles([...NostrCore.getMuteListPubkeys()]);
     setLoading(false);
 
     // Then the list as the relays have it, in case it grew on another device
     (async () => {
-      const fresh = [...await NostrCore.fetchBlockedPubkeys()];
+      await NostrCore.fetchBlockedPubkeys();
+      const fresh = [...NostrCore.getMuteListPubkeys()];
       if (cancelled) return;
       setMuted(fresh);
       loadProfiles(fresh);

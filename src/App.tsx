@@ -837,6 +837,7 @@ function App() {
           <Route path="/settings/backup" element={<SettingsPage relaysConnected={relaysConnected} />} />
           <Route path="/settings/media" element={<SettingsPage relaysConnected={relaysConnected} />} />
           <Route path="/settings/muted" element={<SettingsPage relaysConnected={relaysConnected} />} />
+          <Route path="/settings/bots" element={<SettingsPage relaysConnected={relaysConnected} />} />
           <Route path="/settings/wallet" element={<SettingsPage relaysConnected={relaysConnected} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
