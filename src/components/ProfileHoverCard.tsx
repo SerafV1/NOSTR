@@ -9,6 +9,7 @@ import { CredentialManager } from '../nostr/crypto';
 import { formatAddress } from '../utils/helpers';
 import { NO_CONTACT_LIST_PROMPT } from '../utils/followPrompt';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 interface ProfileHoverCardProps {
   pubkey: string;
@@ -205,10 +206,10 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
           }
         }
       }
-      if (!saved) throw new Error('No relay would take the change — try again in a moment');
+      if (!saved) throw new Error(t('No relay would take the change — try again in a moment'));
     } catch (err) {
       setIsFollowing(was);
-      setError(err instanceof Error ? err.message : 'Failed to update follow list');
+      setError(err instanceof Error ? err.message : t('Failed to update follow list'));
     } finally {
       markBusy(null);
     }
@@ -223,19 +224,19 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
     try {
       if (blocked) {
         if (!await NostrCore.unblockUser(pubkey)) {
-          throw new Error('No relay would take the change — try again in a moment');
+          throw new Error(t('No relay would take the change — try again in a moment'));
         }
         setBlocked(false);
       } else {
         if (!await NostrCore.blockUser(pubkey)) {
-          throw new Error('No relay would take the change — try again in a moment');
+          throw new Error(t('No relay would take the change — try again in a moment'));
         }
         setBlocked(true);
         setOpen(false);
         onBlocked?.(pubkey);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update your mute list');
+      setError(err instanceof Error ? err.message : t('Failed to update your mute list'));
     } finally {
       markBusy(null);
     }

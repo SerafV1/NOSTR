@@ -17,6 +17,7 @@ import LiveChatReactions, { ReactionTally } from './LiveChatReactions';
 import EmojiText from './EmojiText';
 import ProfileHoverCard from './ProfileHoverCard';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 /**
  * NIP-25 reactions carry '+' for a like and '-' for a dislike rather than an
@@ -499,7 +500,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
       await NostrCore.unblockUser(target);
     } catch (error) {
       setMuted(current => new Set(current).add(target));
-      alert(error instanceof Error ? error.message : 'Could not unmute this account');
+      alert(error instanceof Error ? error.message : t('Could not unmute this account'));
     }
   };
 
@@ -519,7 +520,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
     } catch (error) {
       pendingMute.current.delete(target);
       setStreamMuted(current => new Set(current).add(target));
-      alert(error instanceof Error ? error.message : 'Could not update the stream mute list');
+      alert(error instanceof Error ? error.message : t('Could not update the stream mute list'));
     }
   };
 
@@ -552,7 +553,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
         reverted.delete(author);
         return reverted;
       });
-      alert(error instanceof Error ? error.message : 'Could not update the stream mute list');
+      alert(error instanceof Error ? error.message : t('Could not update the stream mute list'));
     }
   };
 
@@ -612,7 +613,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
       // Shown at once: the relays would echo it back, but not always quickly
       setReactions(prev => (prev.some(r => r.id === sent.id) ? prev : [...prev, sent]));
     } else {
-      alert('Reaction was not accepted by any relay');
+      alert(t('Reaction was not accepted by any relay'));
     }
   };
 
@@ -764,7 +765,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
       setInput(current => (current ? `${current.trimEnd()} ${blob.url}` : blob.url));
       inputRef.current?.focus();
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Could not upload that picture');
+      alert(error instanceof Error ? error.message : t('Could not upload that picture'));
     } finally {
       setUploadPct(null);
     }
@@ -861,7 +862,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
         reverted.delete(author);
         return reverted;
       });
-      alert(error instanceof Error ? error.message : 'Could not mute this account');
+      alert(error instanceof Error ? error.message : t('Could not mute this account'));
     }
   };
 
@@ -897,7 +898,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
       if (sent) {
         setMessages(prev => (prev.some(m => m.id === sent.id) ? prev : [...prev, sent]));
       } else {
-        throw new Error('Message was not accepted by any relay — check your connection');
+        throw new Error(t('Message was not accepted by any relay — check your connection'));
       }
     } catch (error) {
       console.error('Failed to send chat message:', error);
@@ -905,7 +906,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
       // typed again — unless something else has since been written
       setInput(current => current || content);
       mentions.current = tagged;
-      alert(error instanceof Error ? error.message : 'Failed to send message');
+      alert(error instanceof Error ? error.message : t('Failed to send message'));
     } finally {
       setSending(false);
       // Back in the box, ready for the next line. Pressing Send with the
@@ -1016,14 +1017,14 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
   return (
     <div className="live-chat-panel">
       <div className="live-chat-header">
-        <span>Stream Chat</span>
+        <span>{t("Stream Chat")}</span>
         {/* Shows what an OBS source would look like, and decides what the
             copied address says */}
         {iRunThisStream && streamMuted.size > 0 && (
           <button
             type="button"
             className="live-chat-obs-btn"
-            title="Everyone you have muted in this chat"
+            title={t("Everyone you have muted in this chat")}
             onClick={() => setShowStreamMuted(open => !open)}
           >
             🚫 {streamMuted.size}
@@ -1032,7 +1033,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
 
         {onDisplayChange && (
           <span className="live-chat-display-toggles">
-            <label title="Preview the chat with no background, for laying over the video">
+            <label title={t("Preview the chat with no background, for laying over the video")}>
               <input
                 type="checkbox"
                 checked={!!transparent}
@@ -1040,7 +1041,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
               />
               Transparent
             </label>
-            <label title="Heavier text, which carries better over a picture">
+            <label title={t("Heavier text, which carries better over a picture")}>
               <input
                 type="checkbox"
                 checked={!!bold}
@@ -1057,7 +1058,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
           <button
             type="button"
             className="live-chat-obs-btn"
-            title="Copy this address for an OBS browser source. It stays the same for every stream you do: the chat empties and refills on its own when the next one starts."
+            title={t("Copy this address for an OBS browser source. It stays the same for every stream you do: the chat empties and refills on its own when the next one starts.")}
             onClick={async () => {
               await navigator.clipboard.writeText(obsLink);
               setObsLinkCopied(true);
@@ -1071,7 +1072,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
           <button
             type="button"
             className="live-chat-popout"
-            title="Open the chat in its own window"
+            title={t("Open the chat in its own window")}
             onClick={onPopOut}
           >
             ⧉ Pop out
@@ -1140,14 +1141,14 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
           <div className="live-chat-older">
             {olderState === 'loading' ? 'Reading what came before…' : (
               <button type="button" className="live-chat-older-btn" onClick={() => void loadOlder()}>
-                Earlier messages
+                {t("Earlier messages")}
               </button>
             )}
           </div>
         )}
         {timeline.length === 0 && (
           <div className="live-chat-empty">
-            {muteListRead ? 'No messages yet — say hello!' : 'Loading the chat…'}
+            {muteListRead ? t('No messages yet — say hello!') : t('Loading the chat…')}
           </div>
         )}
         {timeline.map(entry => {
@@ -1363,7 +1364,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
           ref={inputRef}
           type="text"
           className="live-chat-input"
-          placeholder={isLoggedIn ? 'Send a message…' : 'Log in to chat'}
+          placeholder={isLoggedIn ? t('Send a message…') : t('Log in to chat')}
           value={input}
           onChange={(e) => {
             const value = e.target.value;
@@ -1404,7 +1405,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
               setShowEmojiPicker(true);
             }}
             disabled={!isLoggedIn || disabled || sending}
-            title="Add emoji"
+            title={t("Add emoji")}
           >
             😊
           </button>
@@ -1426,7 +1427,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
           className="live-chat-emoji-btn live-chat-image-btn"
           onClick={() => fileInputRef.current?.click()}
           disabled={!isLoggedIn || disabled || sending || uploadPct !== null}
-          title="Send a picture"
+          title={t("Send a picture")}
         >
           {uploadPct === null ? <ImageIcon /> : <span className="live-chat-upload-pct">{uploadPct}%</span>}
         </button>
@@ -1442,7 +1443,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
               setShowLibrary(true);
             }}
             disabled={!isLoggedIn || disabled || sending}
-            title="Pick from your media"
+            title={t("Pick from your media")}
           >
             🗂
           </button>
@@ -1472,7 +1473,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
               setShowGifPicker(true);
             }}
             disabled={!isLoggedIn || disabled || sending}
-            title="Send a GIF"
+            title={t("Send a GIF")}
           >
             GIF
           </button>

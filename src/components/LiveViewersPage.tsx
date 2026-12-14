@@ -13,6 +13,7 @@ import {
 } from '../utils/liveStream';
 import { EVENT_KINDS } from '../types';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 /** How long after speaking someone still counts as being in the chat */
 const PRESENT_FOR_MS = 10 * 60 * 1000;
@@ -244,7 +245,7 @@ const LiveViewersPage: React.FC<LiveViewersPageProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      prompt('Copy this address:', url);
+      prompt(t('Copy this address:'), url);
     }
   };
 
@@ -290,12 +291,12 @@ const LiveViewersPage: React.FC<LiveViewersPageProps> = ({
       {!readOnly && (
         <p className="live-viewers-note">
           {published !== null && published >= inChat
-            ? 'The broadcaster publishes this number, and republishes it about once a minute — it follows here as soon as it changes.'
+            ? t('The broadcaster publishes this number, and republishes it about once a minute — it follows here as soon as it changes.')
             : viewers !== null
               ? `This is how many people are in the chat or have said they are watching${
                   published !== null ? ` — the broadcaster's own count says ${published}` : ', since this broadcaster publishes no count'
                 }.`
-              : 'Waiting for a number: this broadcaster publishes no viewer count, and nobody has spoken in the chat yet.'}
+              : t('Waiting for a number: this broadcaster publishes no viewer count, and nobody has spoken in the chat yet.')}
         </p>
       )}
     </div>

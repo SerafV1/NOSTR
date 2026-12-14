@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 
 interface Gif {
   id: string;
@@ -41,14 +42,14 @@ const GifPicker: React.FC<GifPickerProps> = ({ onSelect }) => {
         if (cancelled) return;
         if (!response.ok) {
           setError(response.status === 501
-            ? 'GIF search is not set up on this server yet'
-            : 'Could not reach the GIF service');
+            ? t('GIF search is not set up on this server yet')
+            : t('Could not reach the GIF service'));
           setGifs([]);
         } else {
           setGifs(body.gifs || []);
         }
       } catch {
-        if (!cancelled) setError('Could not reach the GIF service');
+        if (!cancelled) setError(t('Could not reach the GIF service'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -63,15 +64,15 @@ const GifPicker: React.FC<GifPickerProps> = ({ onSelect }) => {
         ref={inputRef}
         type="text"
         className="gif-picker-search"
-        placeholder="Search GIFs…"
+        placeholder={t("Search GIFs…")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
       {error && <div className="gif-picker-note">{error}</div>}
-      {!error && loading && gifs.length === 0 && <div className="gif-picker-note">Searching…</div>}
+      {!error && loading && gifs.length === 0 && <div className="gif-picker-note">{t("Searching…")}</div>}
       {!error && !loading && gifs.length === 0 && (
-        <div className="gif-picker-note">Nothing found</div>
+        <div className="gif-picker-note">{t("Nothing found")}</div>
       )}
 
       <div className="gif-picker-grid">

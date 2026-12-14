@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 
 interface VideoPlayerProps {
   src: string;
@@ -46,7 +47,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ src, className }) => {
       <div className="video-unsupported-note">
         ⚠️ Video can't be loaded —{' '}
         <a href={src} target="_blank" rel="noopener noreferrer" className="content-link">
-          open it in a new tab
+          {t("open it in a new tab")}
         </a>
       </div>
     );
@@ -58,7 +59,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({ src, className }) => {
         <div className="video-unsupported-note">
           ⚠️ This video's codec isn't supported by your browser (audio only) —{' '}
           <a href={src} target="_blank" rel="noopener noreferrer" className="content-link">
-            open it in a new tab
+            {t("open it in a new tab")}
           </a>
         </div>
       )}

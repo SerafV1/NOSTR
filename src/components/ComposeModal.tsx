@@ -2,6 +2,7 @@ import React from 'react';
 import { NostrEventSigned } from '../types';
 import ComposeNote from './ComposeNote';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 interface ComposeContext {
   authorName: string;
@@ -34,7 +35,7 @@ const ComposeModal: React.FC<ComposeModalProps> = ({
     <div className="compose-modal-overlay" onClick={onClose}>
       <div className="compose-modal" onClick={(e) => e.stopPropagation()}>
         <div className="compose-modal-header">
-          <button className="compose-modal-close" onClick={onClose} title="Close">
+          <button className="compose-modal-close" onClick={onClose} title={t("Close")}>
             ✕
           </button>
           <span className="compose-modal-title">{title}</span>

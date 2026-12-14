@@ -7,6 +7,8 @@ import BotSettings from './BotSettings';
 import BackupSettings from './BackupSettings';
 import WalletSettings from './WalletSettings';
 import { usePageMeta } from '../hooks/usePageMeta';
+import LanguagePicker from './LanguagePicker';
+import { t } from '../i18n';
 
 interface SettingsPageProps {
   relaysConnected: boolean;
@@ -28,7 +30,10 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
   return (
     <div className="settings-page">
       <div className="settings-container">
-        <h1>Settings</h1>
+        <div className="settings-title-row">
+          <h1>{t("Settings")}</h1>
+          <LanguagePicker />
+        </div>
 
         <div className="settings-tabs">
           <Link
@@ -41,7 +46,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
             to="/settings/media"
             className={`settings-tab ${section === 'media' ? 'active' : ''}`}
           >
-            Media Servers
+            {t("Media Servers")}
           </Link>
           <Link
             to="/settings/muted"

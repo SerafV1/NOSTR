@@ -10,6 +10,7 @@ import { CredentialManager } from '../nostr/crypto';
 import { NostrCore } from '../nostr/core';
 import { useReloadOnNewBuild } from '../hooks/useReloadOnNewBuild';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 interface LiveZappersPageProps {
   kind: number;
@@ -92,7 +93,7 @@ const LiveZappersPage: React.FC<LiveZappersPageProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      prompt('Copy this address:', url);
+      prompt(t('Copy this address:'), url);
     }
   };
 
@@ -138,7 +139,7 @@ const LiveZappersPage: React.FC<LiveZappersPageProps> = ({
               />
               Bold
             </label>
-            <label title="How many zappers to list">
+            <label title={t("How many zappers to list")}>
               Top
               <select
                 className="live-zappers-count"

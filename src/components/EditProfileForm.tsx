@@ -3,6 +3,7 @@ import { UserProfile } from '../types';
 import { NostrCore } from '../nostr/core';
 import { cleanAddress, isPayable, fromPaytoEvent } from '../utils/paymentTargets';
 import ProfileMediaField from './ProfileMediaField';
+import { t } from '../i18n';
 
 interface EditProfileFormProps {
   profile: UserProfile;
@@ -115,7 +116,7 @@ const EditProfileForm: React.FC<EditProfileFormProps> = ({ profile, onSave }) =>
       }
     } catch (error) {
       console.error('Failed to update profile:', error);
-      alert('Failed to update profile');
+      alert(t('Failed to update profile'));
     } finally {
       setSaving(false);
     }
@@ -123,112 +124,112 @@ const EditProfileForm: React.FC<EditProfileFormProps> = ({ profile, onSave }) =>
 
   return (
     <form className="edit-profile-form" onSubmit={handleSubmit}>
-      <h3>Edit Profile</h3>
+      <h3>{t("Edit Profile")}</h3>
 
       <div className="form-group">
-        <label htmlFor="name">Name</label>
+        <label htmlFor="name">{t("Name")}</label>
         <input
           type="text"
           id="name"
           name="name"
           value={formData.name}
           onChange={handleChange}
-          placeholder="Your name"
+          placeholder={t("Your name")}
         />
       </div>
 
       <div className="form-group">
-        <label htmlFor="display_name">Display Name</label>
+        <label htmlFor="display_name">{t("Display Name")}</label>
         <input
           type="text"
           id="display_name"
           name="display_name"
           value={formData.display_name}
           onChange={handleChange}
-          placeholder="Display name"
+          placeholder={t("Display name")}
         />
       </div>
 
       <div className="form-group">
-        <label htmlFor="about">Bio</label>
+        <label htmlFor="about">{t("Bio")}</label>
         <textarea
           id="about"
           name="about"
           value={formData.about}
           onChange={handleChange}
-          placeholder="Tell us about yourself"
+          placeholder={t("Tell us about yourself")}
           rows={3}
         />
       </div>
 
       <ProfileMediaField
         id="picture"
-        label="Profile Picture URL"
-        placeholder="https://example.com/avatar.jpg"
+        label={t("Profile Picture URL")}
+        placeholder={t("https://example.com/avatar.jpg")}
         value={formData.picture}
         onChange={url => setFormData(prev => ({ ...prev, picture: url }))}
       />
 
       <ProfileMediaField
         id="banner"
-        label="Banner URL"
-        placeholder="https://example.com/banner.jpg"
+        label={t("Banner URL")}
+        placeholder={t("https://example.com/banner.jpg")}
         value={formData.banner}
         onChange={url => setFormData(prev => ({ ...prev, banner: url }))}
       />
 
       <div className="form-group">
-        <label htmlFor="website">Website</label>
+        <label htmlFor="website">{t("Website")}</label>
         <input
           type="url"
           id="website"
           name="website"
           value={formData.website}
           onChange={handleChange}
-          placeholder="https://example.com"
+          placeholder={t("https://example.com")}
         />
       </div>
 
       <div className="form-group">
-        <label htmlFor="nip05">NIP-05 Identifier</label>
+        <label htmlFor="nip05">{t("NIP-05 Identifier")}</label>
         <input
           type="text"
           id="nip05"
           name="nip05"
           value={formData.nip05}
           onChange={handleChange}
-          placeholder="user@example.com"
+          placeholder={t("user@example.com")}
         />
       </div>
 
       <div className="form-group">
-        <label htmlFor="lud16">Lightning Address (LUD-16)</label>
+        <label htmlFor="lud16">{t("Lightning Address (LUD-16)")}</label>
         <input
           type="text"
           id="lud16"
           name="lud16"
           value={formData.lud16}
           onChange={handleChange}
-          placeholder="user@lightning.address"
+          placeholder={t("user@lightning.address")}
         />
       </div>
 
       <div className="form-group">
-        <label htmlFor="btc">Bitcoin address (on-chain)</label>
+        <label htmlFor="btc">{t("Bitcoin address (on-chain)")}</label>
         <input
           type="text"
           id="btc"
           name="btc"
           value={formData.btc}
           onChange={handleChange}
-          placeholder="bc1…"
+          placeholder={t("bc1…")}
           spellCheck={false}
         />
-        {badBtc && <span className="form-error">That is not a bitcoin address</span>}
+        {badBtc && <span className="form-error">{t("That is not a bitcoin address")}</span>}
       </div>
 
       <div className="form-group">
-        <label htmlFor="xmr">Monero address</label>
+        <label htmlFor="xmr">{t("Monero address")}</label>
         <input
           type="text"
           id="xmr"
@@ -238,7 +239,7 @@ const EditProfileForm: React.FC<EditProfileFormProps> = ({ profile, onSave }) =>
           placeholder="4… or 8…"
           spellCheck={false}
         />
-        {badXmr && <span className="form-error">That is not a monero address</span>}
+        {badXmr && <span className="form-error">{t("That is not a monero address")}</span>}
       </div>
 
       {/* Measured, not assumed: Amethyst's profile model (quartz
@@ -250,8 +251,7 @@ const EditProfileForm: React.FC<EditProfileFormProps> = ({ profile, onSave }) =>
       {targetsError && <div className="error-message">{targetsError}</div>}
 
       <p className="settings-hint">
-        Published as a payment-targets event of its own (NIP-A3, kind 10133), which is
-        what Amethyst reads and writes — so an address set here shows up there too.
+        {t("Published as a payment-targets event of its own (NIP-A3, kind 10133), which is what Amethyst reads and writes — so an address set here shows up there too.")}
       </p>
 
       <button 
@@ -259,7 +259,7 @@ const EditProfileForm: React.FC<EditProfileFormProps> = ({ profile, onSave }) =>
         className="btn btn-primary"
         disabled={saving || badBtc || badXmr}
       >
-        {saving ? 'Saving...' : 'Save Changes'}
+        {saving ? t('Saving...') : t('Save Changes')}
       </button>
     </form>
   );

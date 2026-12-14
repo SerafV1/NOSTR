@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
+import { t } from '../i18n';
 
 interface ServerRowProps {
   url: string;
@@ -60,17 +61,17 @@ const ServerRow: React.FC<ServerRowProps> = ({
       {open && menu.render(
         <div className="groups-relay-menu" ref={menu.popupRef} style={menu.style}>
           <button type="button" onClick={() => { onShare(); setOpen(false); }}>
-            {shared ? 'Link copied' : 'Share server'}
+            {shared ? t('Link copied') : t('Share server')}
           </button>
           <button type="button" onClick={() => { onToggleMute(); setOpen(false); }}>
-            {muted ? 'Unmute server' : 'Mute server'}
+            {muted ? t('Unmute server') : t('Mute server')}
           </button>
           <button
             type="button"
             className="groups-relay-remove"
             onClick={() => { onRemove(); setOpen(false); }}
           >
-            Remove server
+            {t("Remove server")}
           </button>
         </div>
       )}

@@ -10,6 +10,7 @@ import Pic from './Pic';
 import EmojiText from './EmojiText';
 import { ZapIcon } from './Icons';
 import { formatAddress } from '../utils/helpers';
+import { t } from '../i18n';
 
 interface Payment {
   id: string;
@@ -40,7 +41,7 @@ const SupportersPage: React.FC<{ relaysConnected: boolean; onNavigateToProfile: 
 }) => {
   usePageMeta({
     title: 'Supporters',
-    description: 'The people supporting RAZR, a nostr client, and the zaps they sent.'
+    description: t('The people supporting RAZR, a nostr client, and the zaps they sent.')
   });
   const navigate = useNavigate();
   const [payments, setPayments] = useState<Payment[] | null>(null);
@@ -121,10 +122,9 @@ const SupportersPage: React.FC<{ relaysConnected: boolean; onNavigateToProfile: 
     <div className="supporters-page">
       <section className="supporters-hero">
         {razr?.picture && <Pic src={razr.picture} className="supporters-logo" width={72} height={72} />}
-        <h2>Support RAZR</h2>
+        <h2>{t("Support RAZR")}</h2>
         <p>
-          RAZR is free, open and made by one person. Every zap goes straight to
-          the project's wallet and keeps it growing — and puts your name on this page.
+          {t("RAZR is free, open and made by one person. Every zap goes straight to the project's wallet and keeps it growing — and puts your name on this page.")}
         </p>
         <ZapButton
           lud16={TIP_ADDRESS}
@@ -133,7 +133,7 @@ const SupportersPage: React.FC<{ relaysConnected: boolean; onNavigateToProfile: 
           recipientPicture={razr?.picture}
           recipientEmojis={razr?.emojis}
           triggerClassName="btn btn-primary btn-with-icon supporters-tip"
-          triggerTitle="Zap RAZR"
+          triggerTitle={t("Zap RAZR")}
           onPaid={(sats) => {
             setThanks(sats);
             // The wallet publishes the receipt a moment after paying
@@ -144,20 +144,20 @@ const SupportersPage: React.FC<{ relaysConnected: boolean; onNavigateToProfile: 
         </ZapButton>
         {thanks !== null && <p className="supporters-thanks">Thank you for the {thanks.toLocaleString()} sats! ⚡</p>}
         <div className="supporters-stats">
-          <div><strong>{total.toLocaleString()}</strong><span>sats received</span></div>
-          <div><strong>{supporters.length}</strong><span>supporters</span></div>
-          <div><strong>{(payments || []).length}</strong><span>zaps</span></div>
+          <div><strong>{total.toLocaleString()}</strong><span>{t("sats received")}</span></div>
+          <div><strong>{supporters.length}</strong><span>{t("supporters")}</span></div>
+          <div><strong>{(payments || []).length}</strong><span>{t("zaps")}</span></div>
         </div>
       </section>
 
       {payments === null ? (
-        <p className="supporters-note">Reading the zaps…</p>
+        <p className="supporters-note">{t("Reading the zaps…")}</p>
       ) : payments.length === 0 ? (
-        <p className="supporters-note">No zaps yet. Be the first name on this page.</p>
+        <p className="supporters-note">{t("No zaps yet. Be the first name on this page.")}</p>
       ) : (
         <div className="supporters-columns">
           <section className="sidebar-card">
-            <h3>Top supporters</h3>
+            <h3>{t("Top supporters")}</h3>
             <ol className="supporters-top">
               {supporters.slice(0, 20).map((s, i) => (
                 <li key={s.pubkey || 'anonymous'}>
@@ -170,7 +170,7 @@ const SupportersPage: React.FC<{ relaysConnected: boolean; onNavigateToProfile: 
           </section>
 
           <section className="sidebar-card">
-            <h3>Recent zaps</h3>
+            <h3>{t("Recent zaps")}</h3>
             <ul className="supporters-recent">
               {payments.slice(0, 100).map(p => (
                 <li key={p.id}>
@@ -189,7 +189,7 @@ const SupportersPage: React.FC<{ relaysConnected: boolean; onNavigateToProfile: 
 
       <p className="supporters-note">
         Lightning address: <code>{TIP_ADDRESS}</code> ·{' '}
-        <button type="button" className="link-button" onClick={() => navigate(`/p/${TIP_PUBKEY}`)}>RAZR on nostr</button>
+        <button type="button" className="link-button" onClick={() => navigate(`/p/${TIP_PUBKEY}`)}>{t("RAZR on nostr")}</button>
       </p>
     </div>
   );

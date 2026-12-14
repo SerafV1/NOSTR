@@ -28,6 +28,7 @@ import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
 import { detectMentionTrigger } from '../utils/mentions';
 import { PollIcon, PersonIcon, ZapIcon, ImageIcon } from './Icons';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 const MAX_POLL_OPTIONS = 4;
 
@@ -224,7 +225,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
         updateContent(`${contentRef.current}${separator}${blob.url} `);
       } catch (error) {
         console.error('Failed to upload file:', error);
-        alert(error instanceof Error ? error.message : 'Failed to upload file');
+        alert(error instanceof Error ? error.message : t('Failed to upload file'));
       } finally {
         setUploads(prev => prev.filter(u => u.name !== file.name));
       }
@@ -569,7 +570,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
         <textarea
           ref={textareaRef}
           className="compose-textarea"
-          placeholder={showPoll ? 'Ask a question...' : quoteNoteId ? 'Add a comment...' : "What's on your mind?"}
+          placeholder={showPoll ? t('Ask a question...') : quoteNoteId ? t('Add a comment...') : "What's on your mind?"}
           value={content}
           onChange={handleContentChange}
           onKeyDown={handleKeyDown}
@@ -618,7 +619,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
                   type="button"
                   className="poll-option-remove"
                   onClick={() => removePollOption(i)}
-                  title="Remove choice"
+                  title={t("Remove choice")}
                 >
                   ✕
                 </button>
@@ -635,7 +636,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
           <div className="poll-divider" />
 
           <div className="poll-section-label">
-            Poll type <span className="poll-help" title="User Poll: one vote per person. Zap Poll: votes are weighted by zap amount.">?</span>
+            Poll type <span className="poll-help" title={t("User Poll: one vote per person. Zap Poll: votes are weighted by zap amount.")}>?</span>
           </div>
           <div className="poll-type-toggle">
             <button
@@ -656,7 +657,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
 
           <div className="poll-divider" />
 
-          <div className="poll-section-label">Poll length</div>
+          <div className="poll-section-label">{t("Poll length")}</div>
           <div className="poll-length-row">
             <select value={pollDays} onChange={(e) => setPollDays(Number(e.target.value))}>
               {Array.from({ length: 8 }, (_, i) => i).map(d => (
@@ -692,7 +693,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
         if (previewParts.length === 0) return null;
         return (
           <div className="compose-live-preview">
-            <div className="compose-live-preview-label">Preview</div>
+            <div className="compose-live-preview-label">{t("Preview")}</div>
             <div className="compose-live-preview-text">{previewParts}</div>
           </div>
         );
@@ -720,7 +721,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
               <img
                 key={url}
                 src={url}
-                alt="Preview"
+                alt={t("Preview")}
                 className="compose-preview-img"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                               loading="lazy"
@@ -766,7 +767,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
       {writing.length > 0 && (
         // Where the note is going, as it goes: each relay lights up when it
         // takes it, and dims when it will not
-        <div className="compose-writing" title="Relays this is being written to">
+        <div className="compose-writing" title={t("Relays this is being written to")}>
           {writing.map(relay => (
             <span key={relay.url} className={`compose-writing-relay ${relay.state}`}>
               <RelayMark url={relay.url} />
@@ -795,7 +796,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
                 className="compose-media-btn"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploads.length > 0}
-                title="Add photo/video"
+                title={t("Add photo/video")}
               >
                 <ImageIcon />
               </button>
@@ -812,7 +813,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
                     setShowLibrary(true);
                   }}
                   disabled={uploads.length > 0}
-                  title="Pick from your media"
+                  title={t("Pick from your media")}
                 >
                   🗂
                 </button>
@@ -833,10 +834,10 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
                   className="compose-server-select"
                   value={targetServer}
                   onChange={(e) => setTargetServer(e.target.value)}
-                  title="Media server to upload to"
+                  title={t("Media server to upload to")}
                   disabled={uploads.length > 0}
                 >
-                  <option value="">Auto (try all)</option>
+                  <option value="">{t("Auto (try all)")}</option>
                   {mediaServers.map(s => (
                     <option key={s.url} value={s.url}>{s.url.replace(/^https?:\/\//, '')}</option>
                   ))}
@@ -849,7 +850,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
               type="button"
               className="compose-poll-btn"
               onClick={() => setShowPoll(true)}
-              title="Add poll"
+              title={t("Add poll")}
             >
               <PollIcon />
             </button>
@@ -867,7 +868,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
                 emojiPicker.openPopup();
                 setShowEmojiPicker(true);
               }}
-              title="Add emoji"
+              title={t("Add emoji")}
             >
               😊
             </button>
@@ -890,7 +891,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
                 gifPicker.openPopup();
                 setShowGifPicker(true);
               }}
-              title="Add a GIF"
+              title={t("Add a GIF")}
             >
               GIF
             </button>
@@ -906,7 +907,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
           className="btn btn-primary"
           disabled={!content.trim() || publishing || uploads.length > 0 || (showPoll && pollOptions.filter(o => o.trim()).length < 2)}
         >
-          {publishing ? 'Publishing...' : showPoll ? 'Post' : (replyTo ? 'Reply' : quoteNoteId ? 'Quote' : 'Publish')}
+          {publishing ? t('Publishing...') : showPoll ? t('Post') : (replyTo ? t('Reply') : quoteNoteId ? t('Quote') : t('Publish'))}
         </button>
       </div>
     </form>

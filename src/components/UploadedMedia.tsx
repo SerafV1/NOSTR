@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BlossomClient, StoredBlob, ServerFailure } from '../nostr/blossom';
 import { loadBlossomServers } from '../utils/blossomServers';
 import Thumbnail from './Thumbnail';
+import { t } from '../i18n';
 
 interface UploadedMediaProps {
   pubkey: string;
@@ -65,7 +66,7 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
         setFailed(refused);
       })
       .catch(err => {
-        if (!dropped) setError(err instanceof Error ? err.message : 'Could not read your media servers');
+        if (!dropped) setError(err instanceof Error ? err.message : t('Could not read your media servers'));
       });
     return () => { dropped = true; };
   }, [pubkey, reloadAt]);
@@ -85,7 +86,7 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
       }
       setReloadAt(at => at + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The upload was refused');
+      setError(err instanceof Error ? err.message : t('The upload was refused'));
     } finally {
       setUploading(null);
     }
@@ -97,7 +98,7 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
       setCopied(blob.sha256);
       setTimeout(() => setCopied(current => (current === blob.sha256 ? null : current)), 1500);
     } catch {
-      setError('This browser would not let the address be copied');
+      setError(t('This browser would not let the address be copied'));
     }
   };
 
@@ -129,7 +130,7 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
   };
 
   if (error && !blobs) return <div className="empty-state"><p>{error}</p></div>;
-  if (!blobs) return <div className="loading">Reading your media servers…</div>;
+  if (!blobs) return <div className="loading">{t("Reading your media servers…")}</div>;
 
   // Picking one server narrows what is shown to what that server holds: a
   // file commonly sits on several, and the point of choosing one is to see
@@ -155,9 +156,9 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
             value={target}
             onChange={e => setTarget(e.target.value)}
             disabled={uploading !== null}
-            title="The server to show and to upload to"
+            title={t("The server to show and to upload to")}
           >
-            <option value="">All servers</option>
+            <option value="">{t("All servers")}</option>
             {servers.map(server => (
               <option key={server.url} value={server.url}>
                 {server.url.replace(/^https?:\/\//, '')}
@@ -171,7 +172,7 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
         {shown.length === 0
           ? (target
             ? `Nothing on ${target.replace(/^https?:\/\//, '')}`
-            : 'Nothing on your media servers yet')
+            : t('Nothing on your media servers yet'))
           : `${shown.length} file${shown.length === 1 ? '' : 's'}${totalSize ? ` · ${readableSize(totalSize)}` : ''}`}
         {failed.length > 0 && (
           <span className="uploaded-media-refused">

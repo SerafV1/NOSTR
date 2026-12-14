@@ -52,6 +52,7 @@ import { decodeLiveNaddr, encodeLiveNaddr } from './utils/liveStream';
 import { useHostStream } from './hooks/useHostStream';
 import WaitingForStream from './components/WaitingForStream';
 import ArticlePage from './components/ArticlePage';
+import { t } from './i18n';
 
 
 // URL-safe encode/decode for note ids and pubkeys — bech32 (note1.../npub1...)
@@ -103,7 +104,7 @@ function ProfileRoute({ relaysConnected, publicKey, onNavigateToProfile, onNavig
   const pubkey = decodeNpubParam(npub);
 
   if (!pubkey) {
-    return <div className="profile-page"><div className="error">Invalid profile link</div></div>;
+    return <div className="profile-page"><div className="error">{t("Invalid profile link")}</div></div>;
   }
 
   return (
@@ -125,7 +126,7 @@ function NoteRoute({ relaysConnected, onNavigateToProfile, onNavigateToNote, onN
   const noteId = decodeNoteParam(encodedId);
 
   if (!noteId) {
-    return <div className="note-page"><div className="error">Invalid note link</div></div>;
+    return <div className="note-page"><div className="error">{t("Invalid note link")}</div></div>;
   }
 
   return (
@@ -163,7 +164,7 @@ function ArticleRoute({ relaysConnected, onNavigateToProfile, onNavigateToNote, 
 
   // The same bech32 as a stream's, pointing at a different kind
   if (!address || address.kind !== EVENT_KINDS.LONG_FORM) {
-    return <div className="article-page"><div className="error">That is not an article link</div></div>;
+    return <div className="article-page"><div className="error">{t("That is not an article link")}</div></div>;
   }
 
   return (
@@ -184,7 +185,7 @@ function LiveStreamRoute({ relaysConnected, onNavigateToProfile, onNavigateToNot
   const target = useHostStream(naddr, relaysConnected);
 
   if (target.state === 'unreadable') {
-    return <div className="live-stream-page"><div className="error">Invalid stream link</div></div>;
+    return <div className="live-stream-page"><div className="error">{t("Invalid stream link")}</div></div>;
   }
   if (target.state === 'waiting') {
     return <WaitingForStream host={target.host} className="live-stream-page" />;
@@ -216,7 +217,7 @@ function LiveTogetherRoute({ relaysConnected, onNavigateToProfile, onNavigateToN
   const known = naddrs.filter(n => decodeLiveNaddr(n));
 
   if (known.length < 2) {
-    return <div className="live-together-page"><div className="error">Two stream links are needed to watch two streams</div></div>;
+    return <div className="live-together-page"><div className="error">{t("Two stream links are needed to watch two streams")}</div></div>;
   }
 
   return (
@@ -235,7 +236,7 @@ function LiveChatRoute({ relaysConnected, onNavigateToProfile, onNavigateToNote,
   const target = useHostStream(naddr, relaysConnected);
 
   if (target.state === 'unreadable') {
-    return <div className="live-chat-page"><div className="error">Invalid stream link</div></div>;
+    return <div className="live-chat-page"><div className="error">{t("Invalid stream link")}</div></div>;
   }
   if (target.state === 'waiting') {
     return <WaitingForStream host={target.host} className="live-chat-page" />;
@@ -261,7 +262,7 @@ function LiveViewersRoute({ relaysConnected }: RouteCallbacks) {
   const target = useHostStream(naddr, relaysConnected);
 
   if (target.state === 'unreadable') {
-    return <div className="live-viewers-page"><div className="error">Invalid stream link</div></div>;
+    return <div className="live-viewers-page"><div className="error">{t("Invalid stream link")}</div></div>;
   }
   if (target.state === 'waiting') {
     return <WaitingForStream host={target.host} className="live-viewers-page" />;
@@ -284,7 +285,7 @@ function LiveZappersRoute({ relaysConnected, onNavigateToProfile }: RouteCallbac
   const target = useHostStream(naddr, relaysConnected);
 
   if (target.state === 'unreadable') {
-    return <div className="live-chat-page"><div className="error">Invalid stream link</div></div>;
+    return <div className="live-chat-page"><div className="error">{t("Invalid stream link")}</div></div>;
   }
   if (target.state === 'waiting') {
     return <WaitingForStream host={target.host} className="live-chat-page live-zappers-page" />;
@@ -597,7 +598,7 @@ function App() {
         // The signer holds the key; only the public key was stored for us
         pubkey = CredentialManager.getPublicKey() || '';
         if (!pubkey) {
-          alert('Signer login failed: could not retrieve public key');
+          alert(t('Signer login failed: could not retrieve public key'));
           return;
         }
       } else {
@@ -614,7 +615,7 @@ function App() {
       // wherever the visitor was headed. Sending them to the home feed threw
       // away every link they had followed to get here.
     } catch (error) {
-      alert('Invalid private key or extension login failed');
+      alert(t('Invalid private key or extension login failed'));
     }
   };
 
@@ -684,7 +685,7 @@ function App() {
             type="button"
             className="nav-toggle"
             aria-expanded={navOpen}
-            aria-label="Menu"
+            aria-label={t("Menu")}
             onClick={() => setNavOpen(open => !open)}
           >
             {navOpen ? '✕' : '☰'}
@@ -748,18 +749,18 @@ function App() {
             <Link
               to="/supporters"
               className="btn btn-secondary btn-small btn-with-icon header-tip-btn"
-              title="Support RAZR and see who already does"
+              title={t("Support RAZR and see who already does")}
             >
               <ZapIcon /> Tip RAZR
             </Link>
             {browsingAnonymously ? (
-              <Link to="/" className="btn btn-primary btn-small">Log in</Link>
+              <Link to="/" className="btn btn-primary btn-small">{t("Log in")}</Link>
             ) : (
               <>
                 <Link
                   to={`/p/${encodeNpubParam(publicKey)}`}
                   className={`header-avatar-link ${location.pathname.startsWith('/p/') ? 'active' : ''}`}
-                  title="Your profile"
+                  title={t("Your profile")}
                 >
                   {ownProfile?.picture ? (
                     <img src={ownProfile.picture} alt="" className="header-avatar" />
@@ -858,7 +859,7 @@ function App() {
         <button
           className="back-to-top-btn"
           onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-          title="Back to top"
+          title={t("Back to top")}
         >
           ↑
         </button>
@@ -868,7 +869,7 @@ function App() {
         <button
           className="compose-fab"
           onClick={() => setShowComposeFab(true)}
-          title="New post"
+          title={t("New post")}
         >
           +
         </button>
@@ -876,7 +877,7 @@ function App() {
 
       {showComposeFab && (
         <ComposeModal
-          title="New post"
+          title={t("New post")}
           onClose={() => setShowComposeFab(false)}
           onPublished={() => setShowComposeFab(false)}
         />

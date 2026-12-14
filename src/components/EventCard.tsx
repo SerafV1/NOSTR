@@ -38,6 +38,7 @@ import Pic from './Pic';
 import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
 import { customEmojiMap, splitCustomEmoji } from '../utils/customEmoji';
 import { ReplyIcon, RepostIcon, HeartIcon, ZapIcon, PersonIcon, BookmarkIcon } from './Icons';
+import { t } from '../i18n';
 
 interface EventCardProps {
   event: NostrEventSigned;
@@ -292,11 +293,11 @@ const EventCardBody: React.FC<EventCardProps> = ({
       if (responseEvent) {
         setPollResponses(prev => [...prev, responseEvent]);
       } else {
-        alert('Vote was not accepted by any relay — check your connection');
+        alert(t('Vote was not accepted by any relay — check your connection'));
       }
     } catch (error) {
       console.error('Failed to vote:', error);
-      alert('Failed to publish vote');
+      alert(t('Failed to publish vote'));
     } finally {
       setVotingOption(null);
     }
@@ -530,7 +531,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
             key={`note-${keyIndex}-${noteId}`}
             onClick={(e) => { e.stopPropagation(); onNavigateToNote?.(noteId!); }}
             className="mention-link"
-            title="Open the note this points at"
+            title={t("Open the note this points at")}
           >
             📝 View note
           </button>
@@ -652,7 +653,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
     const patience = new Promise<never>((_, refuse) => {
       timer = setTimeout(
         () => refuse(new Error(
-          'No answer from whatever holds your key. If it is a browser extension or a signer app, ' +
+          t('No answer from whatever holds your key. If it is a browser extension or a signer app, ') +
           'it may be waiting for you to approve this there.'
         )),
         20000
@@ -684,13 +685,13 @@ const EventCardBody: React.FC<EventCardProps> = ({
 
     try {
       const published = await beforeItIsSilly(NostrCore.addReaction(event.id, emoji, event.pubkey));
-      if (!published) throw new Error('Reaction was not accepted by any relay — check your connection');
+      if (!published) throw new Error(t('Reaction was not accepted by any relay — check your connection'));
     } catch (error) {
       console.error('Failed to add reaction:', error);
       mineRef.current.reaction = had || null;
       setReactionEmoji(had);
       if (!had) setLikeCount(count => Math.max(0, count - 1));
-      alert(error instanceof Error ? error.message : 'Failed to publish reaction');
+      alert(error instanceof Error ? error.message : t('Failed to publish reaction'));
     }
   };
 
@@ -706,13 +707,13 @@ const EventCardBody: React.FC<EventCardProps> = ({
 
     try {
       const published = await beforeItIsSilly(NostrCore.repostEvent(event));
-      if (!published) throw new Error('Repost was not accepted by any relay — check your connection');
+      if (!published) throw new Error(t('Repost was not accepted by any relay — check your connection'));
     } catch (error) {
       console.error('Failed to repost:', error);
       mineRef.current.reposted = false;
       setReposted(false);
       setRepostCount(count => Math.max(0, count - 1));
-      alert(error instanceof Error ? error.message : 'Failed to repost');
+      alert(error instanceof Error ? error.message : t('Failed to repost'));
     } finally {
       setReposting(false);
     }
@@ -730,7 +731,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
       else await NostrCore.removeBookmark(event.id);
     } catch (error) {
       setBookmarked(!wanted);
-      alert(error instanceof Error ? error.message : 'Could not update your bookmarks');
+      alert(error instanceof Error ? error.message : t('Could not update your bookmarks'));
     } finally {
       setBookmarking(false);
     }
@@ -907,7 +908,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
                   className="content-toggle-btn"
                   onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
                 >
-                  {expanded ? 'Show less' : 'Show more'}
+                  {expanded ? t('Show less') : t('Show more')}
                 </button>
               )}
             </>
@@ -962,13 +963,13 @@ const EventCardBody: React.FC<EventCardProps> = ({
               </div>
               <div className="poll-display-meta">
                 {isZapPoll ? (
-                  <span><ZapIcon className="poll-display-meta-icon" /> Zap Poll (voting coming soon)</span>
+                  <span><ZapIcon className="poll-display-meta-icon" /> {t("Zap Poll (voting coming soon)")}</span>
                 ) : (
                   <span><PersonIcon className="poll-display-meta-icon" /> {total} {total === 1 ? 'vote' : 'votes'}</span>
                 )}
                 {endsAtTag && (
                   <span className="poll-display-ends">
-                    {' · '}{isClosed ? 'Poll ended' : `Ends ${formatDate(new Date(Number(endsAtTag) * 1000))}`}
+                    {' · '}{isClosed ? t('Poll ended') : `Ends ${formatDate(new Date(Number(endsAtTag) * 1000))}`}
                   </span>
                 )}
               </div>
@@ -1006,7 +1007,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
                 <span>
                   Sensitive content{contentWarningTag?.[1] ? `: ${contentWarningTag[1]}` : ''}
                 </span>
-                <span className="sensitive-media-hint">Click to view</span>
+                <span className="sensitive-media-hint">{t("Click to view")}</span>
               </button>
             )}
 
@@ -1057,7 +1058,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
                           {single && (!isSensitive || mediaRevealed) && (
                             <span
                               className="event-image-zoom"
-                              title="Enlarge the picture"
+                              title={t("Enlarge the picture")}
                               onClick={(e) => { e.stopPropagation(); setEnlargedIndex(index); }}
                             >
                               ⤢
@@ -1073,7 +1074,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
                       className="content-toggle-btn"
                       onClick={(e) => { e.stopPropagation(); setShowAllImages(v => !v); }}
                     >
-                      {showAllImages ? 'Show fewer images' : `Show ${images.length - IMAGE_PREVIEW_LIMIT} more images`}
+                      {showAllImages ? t('Show fewer images') : `Show ${images.length - IMAGE_PREVIEW_LIMIT} more images`}
                     </button>
                   )}
                 </>
@@ -1120,7 +1121,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
       </div>
 
       {quotedNoteStatus === 'loading' && (
-        <div className="quoted-note-status">Loading quoted post…</div>
+        <div className="quoted-note-status">{t("Loading quoted post…")}</div>
       )}
 
       {quotedNoteStatus === 'failed' && (
@@ -1140,7 +1141,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
         <button
           className="action-btn"
           onClick={() => openCompose('reply')}
-          title="Reply"
+          title={t("Reply")}
         >
           <ReplyIcon className="action-icon" />
           <span className="action-count">{replyCount}</span>
@@ -1159,7 +1160,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
               setShowRepostOptions(true);
             }}
             disabled={reposting}
-            title={reposted ? 'You reposted this' : 'Repost or quote'}
+            title={reposted ? t('You reposted this') : t('Repost or quote')}
           >
             <RepostIcon className="action-icon" filled={reposted} />
             <span className="action-count">{repostCount}</span>
@@ -1194,7 +1195,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
               reactionPicker.openPopup();
               setShowReactions(true);
             }}
-            title={reactionEmoji ? `You reacted with ${reactionEmoji}` : 'React'}
+            title={reactionEmoji ? t('You reacted with {emoji}', { emoji: reactionEmoji }) : t('React')}
           >
             {reactionEmoji ? (
               <span className="action-icon">{reactionEmoji}</span>
@@ -1218,7 +1219,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
           recipientPicture={profile?.picture}
           eventId={event.id}
           triggerClassName={`action-btn ${zapped ? 'zapped' : ''}`}
-          triggerTitle={zapped ? 'You zapped this — zap again' : 'Zap with lightning'}
+          triggerTitle={zapped ? t('You zapped this — zap again') : t('Zap with lightning')}
           onPaid={(sats) => {
             const mine = mineRef.current;
             if (mine.zapped === 0) mine.zapBaseline = zapSats;
@@ -1243,7 +1244,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
             className={`action-btn ${bookmarked ? 'bookmarked' : ''}`}
             onClick={toggleBookmark}
             disabled={bookmarking}
-            title={bookmarked ? 'Remove from bookmarks' : 'Bookmark'}
+            title={bookmarked ? t('Remove from bookmarks') : t('Bookmark')}
           >
             <BookmarkIcon className="action-icon" filled={bookmarked} />
           </button>
@@ -1278,7 +1279,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
               <button
                 className="image-modal-nav image-modal-prev"
                 onClick={(e) => { e.stopPropagation(); setEnlargedIndex(i => (i ?? 0) - 1); }}
-                title="Previous image"
+                title={t("Previous image")}
               >
                 ‹
               </button>
@@ -1289,7 +1290,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
               </button>
               {/* Enlarged is the one place the whole picture is the point,
                   so this one is not asked for at a smaller size */}
-              <img src={currentUrl} alt="Enlarged" className="image-modal-img" data-keep-full loading="lazy" decoding="async" />
+              <img src={currentUrl} alt={t("Enlarged")} className="image-modal-img" data-keep-full loading="lazy" decoding="async" />
               {images.length > 1 && (
                 <div className="image-modal-counter">{enlargedIndex + 1} / {images.length}</div>
               )}
@@ -1298,7 +1299,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
               <button
                 className="image-modal-nav image-modal-next"
                 onClick={(e) => { e.stopPropagation(); setEnlargedIndex(i => (i ?? 0) + 1); }}
-                title="Next image"
+                title={t("Next image")}
               >
                 ›
               </button>

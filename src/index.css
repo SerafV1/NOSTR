@@ -10615,3 +10615,38 @@ body:has(.live-chat-dock) .inline-stream-playing.docked {
   .toast { animation: none; }
   .toast-spinner { animation-duration: 2s; }
 }
+
+/* Language */
+.language-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.language-picker select {
+  width: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--dark-bg);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.settings-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.login-language {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.login-page {
+  position: relative;
+}

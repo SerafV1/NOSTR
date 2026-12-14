@@ -6,6 +6,7 @@ import {
 } from '../nostr/accounts';
 import { UserProfile } from '../types';
 import { formatAddress } from '../utils/helpers';
+import { t } from '../i18n';
 
 /** Starts the app over as the chosen account: every page reads it at once */
 const restartAs = (account: SavedAccount) => {
@@ -52,19 +53,19 @@ const AccountMenu: React.FC = () => {
 
   const addFromExtension = async () => {
     if (!ExtensionManager.hasExtension()) {
-      setNote('No nostr extension found in this browser.');
+      setNote(t('No nostr extension found in this browser.'));
       return;
     }
     setBusy(true);
     try {
       const result = await addAccountFromExtension();
       if ('already' in result) {
-        setNote('The extension is set to an account already here. Switch to another account in the extension, then press this again.');
+        setNote(t('The extension is set to an account already here. Switch to another account in the extension, then press this again.'));
       } else {
         restartAs(result.added);
       }
     } catch (error) {
-      setNote(error instanceof Error ? error.message : 'The extension did not answer.');
+      setNote(error instanceof Error ? error.message : t('The extension did not answer.'));
     } finally {
       setBusy(false);
     }
@@ -81,7 +82,7 @@ const AccountMenu: React.FC = () => {
         type="button"
         className="account-menu-toggle"
         onClick={() => setOpen(o => !o)}
-        title="Switch or add an account"
+        title={t("Switch or add an account")}
         aria-expanded={open}
       >
         ▾
@@ -131,7 +132,7 @@ const AccountMenu: React.FC = () => {
             onClick={addFromExtension}
             disabled={busy}
           >
-            {busy ? 'Asking the extension…' : '+ Add account from extension'}
+            {busy ? t('Asking the extension…') : '+ Add account from extension'}
           </button>
           {note && <p className="account-menu-note">{note}</p>}
         </div>

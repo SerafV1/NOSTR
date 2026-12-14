@@ -38,6 +38,7 @@ import {
   quoteRefRegex
 } from '../utils/media';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 interface NotificationsPageProps {
   pubkey: string;
@@ -570,10 +571,10 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
   return (
     <div className="notifications-page">
       <div className="notifications-header">
-        <h2>Notifications</h2>
+        <h2>{t("Notifications")}</h2>
         <label
           className="notifications-follows-only"
-          title="Hide replies, reactions, reposts and zaps from accounts you do not follow"
+          title={t("Hide replies, reactions, reposts and zaps from accounts you do not follow")}
         >
           <input
             type="checkbox"
@@ -583,11 +584,11 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
               setNotificationsFromFollowsOnly(e.target.checked);
             }}
           />
-          Only people I follow
+          {t("Only people I follow")}
         </label>
         <label
           className="notifications-follows-only"
-          title="Also show replies other people write to each other in threads you took part in"
+          title={t("Also show replies other people write to each other in threads you took part in")}
         >
           <input
             type="checkbox"
@@ -600,18 +601,18 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
               if (e.target.checked) void loadNotifications();
             }}
           />
-          Threads I'm in
+          {t("Threads I'm in")}
         </label>
       </div>
 
-      {loading && <div className="loading">Loading notifications...</div>}
+      {loading && <div className="loading">{t("Loading notifications...")}</div>}
 
       {!loading && shown.length === 0 && (
         <div className="empty-state">
           <p>
             {followsOnly && notifications.length > 0
-              ? 'Nothing here from the people you follow — untick the box to see the rest'
-              : 'No notifications yet — replies, mentions, reactions, reposts and zaps will show up here'}
+              ? t('Nothing here from the people you follow — untick the box to see the rest')
+              : t('No notifications yet — replies, mentions, reactions, reposts and zaps will show up here')}
           </p>
         </div>
       )}
@@ -701,9 +702,9 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     </span>
                   ) : (
                     <>
-                      {meta.verb}
+                      {t(meta.verb)}
                       {(notification.type === 'reaction' || notification.type === 'repost')
-                        ? ` ${describeTarget(targetOf(notification), 'your note').noun}`
+                        ? ` ${t(describeTarget(targetOf(notification), 'your note').noun)}`
                         : ''}
                     </>
                   )}
@@ -722,9 +723,9 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
       {!loading && notifications.length > 0 && (
         <div className="feed-end" ref={bottomRef}>
           {loadingOlder
-            ? 'Loading older notifications…'
+            ? t('Loading older notifications…')
             : reachedEnd
-              ? 'That is as far back as the relays go'
+              ? t('That is as far back as the relays go')
               : ''}
         </div>
       )}

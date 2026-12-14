@@ -4,6 +4,7 @@ import { NostrCore } from '../nostr/core';
 import { formatAddress } from '../utils/helpers';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 interface LiveZappersPanelProps {
   address: string;
@@ -120,7 +121,7 @@ const LiveZappersPanel: React.FC<LiveZappersPanelProps> = ({
 
       <div className="live-zappers-list">
         {zappers.length === 0 && (
-          <div className="live-chat-empty">No zaps yet — the first one lands here</div>
+          <div className="live-chat-empty">{t("No zaps yet — the first one lands here")}</div>
         )}
         {zappers.map((zapper, index) => {
           const profile = profiles.get(zapper.pubkey);

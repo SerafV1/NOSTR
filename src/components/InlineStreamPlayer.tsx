@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import LiveVideoPlayer from './LiveVideoPlayer';
 import { PlayIcon } from './Icons';
 import { somebodyPlaying, takeTurn, useStartWhenSeen } from '../utils/streamTurn';
+import { t } from '../i18n';
 
 interface InlineStreamPlayerProps {
   src: string;
@@ -69,7 +70,7 @@ const InlineStreamPlayer: React.FC<InlineStreamPlayerProps> = ({ src, className 
     >
       <span className="inline-stream-play"><PlayIcon /></span>
       <span className="inline-stream-label">
-        <span className="inline-stream-kind">Live stream</span>
+        <span className="inline-stream-kind">{t("Live stream")}</span>
         {host && <span className="inline-stream-host">{host}</span>}
       </span>
     </button>

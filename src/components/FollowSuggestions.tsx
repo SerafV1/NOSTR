@@ -7,6 +7,7 @@ import { referenceFollows } from '../utils/tip';
 import FollowButton from './FollowButton';
 import Pic from './Pic';
 import EmojiText from './EmojiText';
+import { t } from '../i18n';
 
 
 const CACHE_KEY = 'follow_suggestions';
@@ -99,7 +100,7 @@ const FollowSuggestions: React.FC<{
       await NostrCore.restoreFollows(people.map(p => p.pubkey));
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The follow list could not be saved');
+      setError(err instanceof Error ? err.message : t('The follow list could not be saved'));
     } finally {
       setFollowing(false);
     }
@@ -107,18 +108,18 @@ const FollowSuggestions: React.FC<{
 
   return (
     <div className="follow-suggestions">
-      <h3>Your home feed is the people you follow</h3>
+      <h3>{t("Your home feed is the people you follow")}</h3>
       <p className="follow-suggestions-lead">
-        You don't follow anyone yet. Start with a few of these, then show your feed.
+        {t("You don't follow anyone yet. Start with a few of these, then show your feed.")}
       </p>
 
       {people === null ? (
-        <div className="loading">Finding people to follow…</div>
+        <div className="loading">{t("Finding people to follow…")}</div>
       ) : people.length === 0 ? (
-        <p className="follow-suggestions-lead">No suggestions found right now.</p>
+        <p className="follow-suggestions-lead">{t("No suggestions found right now.")}</p>
       ) : (
         <>
-          <div className="follow-suggestions-source">Most followed on nostr</div>
+          <div className="follow-suggestions-source">{t("Most followed on nostr")}</div>
           <div className="follow-suggestions-list">
             {people.map(person => {
               const name = person.display_name || person.name || '';
@@ -145,11 +146,11 @@ const FollowSuggestions: React.FC<{
       <div className="follow-suggestions-actions">
         {people && people.length > 0 && (
           <button type="button" className="btn btn-secondary" onClick={followAll} disabled={following}>
-            {following ? 'Following…' : `Follow all ${people.length}`}
+            {following ? t('Following…') : t('Follow all {count}', { count: people.length })}
           </button>
         )}
-        <button type="button" className="btn btn-primary" onClick={onDone}>Show my feed</button>
-        <button type="button" className="link-button" onClick={onBrowseGlobal}>or browse the global feed</button>
+        <button type="button" className="btn btn-primary" onClick={onDone}>{t("Show my feed")}</button>
+        <button type="button" className="link-button" onClick={onBrowseGlobal}>{t("or browse the global feed")}</button>
       </div>
     </div>
   );

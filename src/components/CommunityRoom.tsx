@@ -24,6 +24,7 @@ import EmojiPicker from './EmojiPicker';
 import GifPicker from './GifPicker';
 import { BlossomClient } from '../nostr/blossom';
 import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
+import { t } from '../i18n';
 
 interface CommunityRoomProps {
   communityId: string;
@@ -101,7 +102,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
       const blob = await BlossomClient.uploadFile(file, undefined, setUploadPct);
       addToDraft(blob.url);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Could not upload that picture');
+      setNotice(error instanceof Error ? error.message : t('Could not upload that picture'));
     } finally {
       setUploadPct(null);
     }
@@ -253,9 +254,9 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
       await inviteSomebody(community, who);
       setInviting(null);
       setCandidates([]);
-      setNotice('Invited. They hold the keys the moment it lands — an invitation cannot be taken back.');
+      setNotice(t('Invited. They hold the keys the moment it lands — an invitation cannot be taken back.'));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Could not invite them');
+      setNotice(error instanceof Error ? error.message : t('Could not invite them'));
     } finally {
       setInviteBusy(false);
     }
@@ -276,7 +277,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
     } catch (error) {
       console.error('[Concord] Could not send:', error);
       setDraft(current => current || content);
-      setNotice(error instanceof Error ? error.message : 'Could not send that');
+      setNotice(error instanceof Error ? error.message : t('Could not send that'));
     } finally {
       setSending(false);
       // Pressing Send puts the focus on the button, which is then disabled
@@ -290,8 +291,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
     return (
       <section className="groups-chat">
         <div className="groups-empty">
-          This community is not on this device. Its keys were never on a relay, so somebody
-          in it has to invite you again.
+          {t("This community is not on this device. Its keys were never on a relay, so somebody in it has to invite you again.")}
         </div>
       </section>
     );
@@ -346,14 +346,14 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
                 text={picked.display_name || picked.name || formatAddress(picked.pubkey)}
                 emojis={picked.emojis}
               />
-              <button type="button" title="Somebody else" onClick={() => setPicked(null)}>✕</button>
+              <button type="button" title={t("Somebody else")} onClick={() => setPicked(null)}>✕</button>
             </span>
           ) : (
             <input
               type="text"
               value={inviting}
               autoFocus
-              placeholder="Search a name, an @address, or paste an npub"
+              placeholder={t("Search a name, an @address, or paste an npub")}
               onChange={e => setInviting(e.target.value)}
             />
           )}
@@ -369,13 +369,13 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
               if (!who) {
                 setNotice(typed.includes('@')
                   ? `${typed} does not answer for any account`
-                  : 'Pick somebody from the list, or paste an npub or a name@domain');
+                  : t('Pick somebody from the list, or paste an npub or a name@domain'));
                 return;
               }
               await inviteThem(who);
             }}
           >
-            {inviteBusy ? 'Inviting…' : 'Invite'}
+            {inviteBusy ? t('Inviting…') : t('Invite')}
           </button>
         </div>
       )}
@@ -385,8 +385,8 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
           {candidates.length === 0 && (
             <p className="groups-empty">
               {lookingUp
-                ? 'Looking…'
-                : 'Nobody by that name, and no domain answering for it. Relays only answer for profiles published lately — a pasted npub always works.'}
+                ? t('Looking…')
+                : t('Nobody by that name, and no domain answering for it. Relays only answer for profiles published lately — a pasted npub always works.')}
             </p>
           )}
           {candidates.map(person => (
@@ -424,8 +424,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
       <div className="groups-messages">
         {messages.length === 0 && (
           <div className="groups-empty">
-            Nothing said yet. What is written here is readable only by the people holding
-            this community's key.
+            {t("Nothing said yet. What is written here is readable only by the people holding this community's key.")}
           </div>
         )}
         {messages.map(message => (
@@ -490,7 +489,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
             <button
               type="button"
               ref={emoji.triggerRef}
-              title="Emoji"
+              title={t("Emoji")}
               onClick={() => {
                 if (showEmoji) { setShowEmoji(false); return; }
                 emoji.openPopup();
@@ -510,7 +509,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
             <button
               type="button"
               ref={gifs.triggerRef}
-              title="GIF"
+              title={t("GIF")}
               onClick={() => {
                 if (showGifs) { setShowGifs(false); return; }
                 gifs.openPopup();
@@ -526,7 +525,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
             )}
           </div>
 
-          <label className="groups-upload" title="Picture">
+          <label className="groups-upload" title={t("Picture")}>
             {uploadPct === null ? '🖼' : `${uploadPct}%`}
             <input type="file" accept="image/*" hidden onChange={addPicture} />
           </label>
@@ -538,7 +537,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
           onClick={e => void say(e as any)}
           disabled={sending || !draft.trim()}
         >
-          {sending ? 'Sending…' : 'Send'}
+          {sending ? t('Sending…') : t('Send')}
         </button>
       </div>
     </section>

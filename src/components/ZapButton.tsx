@@ -5,6 +5,7 @@ import { NostrCore } from '../nostr/core';
 import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 interface ZapButtonProps {
   lud16?: string;
@@ -112,7 +113,7 @@ const ZapButton: React.FC<ZapButtonProps> = ({
           // Refused, over a limit, or the wallet never answered — say so and
           // fall through to the invoice, rather than paying twice by another
           // route
-          setWalletError(failure instanceof Error ? failure.message : 'The wallet could not pay this');
+          setWalletError(failure instanceof Error ? failure.message : t('The wallet could not pay this'));
           setInvoice(invoice);
           return;
         }
@@ -133,7 +134,7 @@ const ZapButton: React.FC<ZapButtonProps> = ({
       setInvoice(invoice);
     } catch (error) {
       console.error('Zap failed:', error);
-      alert(error instanceof Error ? error.message : 'Failed to create zap invoice');
+      alert(error instanceof Error ? error.message : t('Failed to create zap invoice'));
     } finally {
       setLoading(false);
     }
@@ -175,8 +176,8 @@ const ZapButton: React.FC<ZapButtonProps> = ({
               {walletError && <div className="zap-wallet-error">{walletError}</div>}
               <div className="zap-invoice-hint">
                 {walletError
-                  ? 'Nothing was paid. The invoice is here if you want to pay it another way:'
-                  : 'No lightning wallet in this browser — pay this invoice from your wallet:'}
+                  ? t('Nothing was paid. The invoice is here if you want to pay it another way:')
+                  : t('No lightning wallet in this browser — pay this invoice from your wallet:')}
               </div>
               <textarea className="zap-invoice-text" readOnly value={invoice} rows={4} />
               <div className="zap-invoice-actions">
@@ -188,11 +189,11 @@ const ZapButton: React.FC<ZapButtonProps> = ({
                     setCopied(true);
                   }}
                 >
-                  {copied ? 'Copied' : 'Copy invoice'}
+                  {copied ? t('Copied') : t('Copy invoice')}
                 </button>
                 {/* A real link, so the click reaches any handler that does exist */}
                 <a className="btn btn-secondary btn-small" href={`lightning:${invoice}`}>
-                  Open wallet
+                  {t("Open wallet")}
                 </a>
                 <button type="button" className="btn btn-secondary btn-small" onClick={closeMenu}>
                   Close
@@ -200,7 +201,7 @@ const ZapButton: React.FC<ZapButtonProps> = ({
               </div>
             </div>
           ) : !lud16 ? (
-            <div className="zap-menu-empty">No lightning address set for this profile</div>
+            <div className="zap-menu-empty">{t("No lightning address set for this profile")}</div>
           ) : (
             <>
               {/* Several of these can be on screen at once — in a chat, one per
@@ -241,7 +242,7 @@ const ZapButton: React.FC<ZapButtonProps> = ({
               <input
                 type="text"
                 className="zap-comment"
-                placeholder="Message (optional)"
+                placeholder={t("Message (optional)")}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 disabled={loading}
@@ -251,7 +252,7 @@ const ZapButton: React.FC<ZapButtonProps> = ({
                 <input
                   type="number"
                   min={1}
-                  placeholder="Custom sats"
+                  placeholder={t("Custom sats")}
                   value={customAmount}
                   onChange={(e) => { setCustomAmount(e.target.value); setChosen(null); }}
                   disabled={loading}
@@ -268,7 +269,7 @@ const ZapButton: React.FC<ZapButtonProps> = ({
               {/* Pressing Zap spends, with nothing further to confirm — so
                   the button says where the money is coming from */}
               {walletCanPay() && (
-                <div className="zap-from-wallet">Paid from your connected wallet</div>
+                <div className="zap-from-wallet">{t("Paid from your connected wallet")}</div>
               )}
             </>
           )}

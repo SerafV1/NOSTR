@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { BlossomClient } from '../nostr/blossom';
 import { loadBlossomServers } from '../utils/blossomServers';
 import MediaLibraryPicker from './MediaLibraryPicker';
+import { t } from '../i18n';
 
 interface ProfileMediaFieldProps {
   id: 'picture' | 'banner';
@@ -28,7 +29,7 @@ const ProfileMediaField: React.FC<ProfileMediaFieldProps> = ({ id, label, placeh
 
   const upload = async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setError('Choose a picture');
+      setError(t('Choose a picture'));
       return;
     }
     setError(null);
@@ -38,7 +39,7 @@ const ProfileMediaField: React.FC<ProfileMediaFieldProps> = ({ id, label, placeh
       const blob = await BlossomClient.uploadFile(file, server || undefined, pct => setProgress(pct));
       onChange(blob.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The upload did not go through');
+      setError(err instanceof Error ? err.message : t('The upload did not go through'));
     } finally {
       setProgress(null);
     }
@@ -63,9 +64,9 @@ const ProfileMediaField: React.FC<ProfileMediaFieldProps> = ({ id, label, placeh
           type="button"
           className="btn btn-secondary btn-small"
           onClick={() => setPicking(p => !p)}
-          title="Choose a picture already on your media servers"
+          title={t("Choose a picture already on your media servers")}
         >
-          From my media
+          {t("From my media")}
         </button>
         <button
           type="button"
@@ -81,7 +82,7 @@ const ProfileMediaField: React.FC<ProfileMediaFieldProps> = ({ id, label, placeh
             className="profile-media-server"
             value={server}
             onChange={e => setServer(e.target.value)}
-            title="Which of your media servers to upload to"
+            title={t("Which of your media servers to upload to")}
           >
             {servers.map(s => (
               <option key={s.url} value={s.url}>{s.url.replace(/^https?:\/\//, '')}</option>

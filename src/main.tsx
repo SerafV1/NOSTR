@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import App from './App.tsx'
+import { getLanguage, onLanguage } from './i18n'
 import { watchPictures } from './utils/pictureBudget'
 import { watchMemory } from './utils/memoryTrail'
 
@@ -12,10 +13,21 @@ watchPictures()
 // A record of what the page holds over time, readable in Settings
 watchMemory()
 
+/**
+ * The app drawn again from the top when the language changes, so every
+ * piece of text is asked for afresh (see i18n). Nothing else is lost: what
+ * the app keeps lives in storage and in module state, not in the tree.
+ */
+function InLanguage() {
+  const [lang, setLang] = React.useState(getLanguage())
+  React.useEffect(() => onLanguage(setLang), [])
+  return <App key={lang} />
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <InLanguage />
     </BrowserRouter>
     <Analytics />
   </React.StrictMode>,

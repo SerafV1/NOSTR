@@ -4,6 +4,7 @@ import { UserProfile } from '../types';
 import { formatAddress } from '../utils/helpers';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 interface MutedSettingsProps {
   /** Names cannot be looked up before the pool is up — see the effect below */
@@ -61,20 +62,20 @@ const MutedSettings: React.FC<MutedSettingsProps> = ({ relaysConnected }) => {
       await NostrCore.unblockUser(pubkey);
       setMuted(current => current.filter(p => p !== pubkey));
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Could not unmute this account');
+      alert(error instanceof Error ? error.message : t('Could not unmute this account'));
     } finally {
       setWorking(null);
     }
   };
 
   if (loading && muted.length === 0) {
-    return <div className="loading">Loading your mute list…</div>;
+    return <div className="loading">{t("Loading your mute list…")}</div>;
   }
 
   if (muted.length === 0) {
     return (
       <div className="empty-state">
-        <p>Nobody is muted. Muting someone hides their posts and their messages in stream chats, on every device you use this account on.</p>
+        <p>{t("Nobody is muted. Muting someone hides their posts and their messages in stream chats, on every device you use this account on.")}</p>
       </div>
     );
   }

@@ -6,6 +6,7 @@ import { readFeedTrail } from '../utils/feedTrail';
 import { memoryTrailText } from '../utils/memoryTrail';
 import { CredentialManager } from '../nostr/crypto';
 import { RelayConfig } from '../types';
+import { t } from '../i18n';
 
 interface RelayWithCapabilities extends RelayConfig {
   connected: boolean;
@@ -41,7 +42,7 @@ const writeExplanation = (relay: RelayWithCapabilities): string | undefined => {
   if (relay.writeAccepted === false) {
     return relay.writeReason
       ? `This relay rejected your last post: ${relay.writeReason}`
-      : 'This relay rejected your last post';
+      : t('This relay rejected your last post');
   }
   return relay.writeBlockedReason
     ? `This relay says it does not accept posts from accounts like yours: ${relay.writeBlockedReason}`
@@ -137,7 +138,7 @@ const RelaySettings: React.FC = () => {
     setError(null);
 
     if (!newRelayUrl.trim()) {
-      setError('Relay URL cannot be empty');
+      setError(t('Relay URL cannot be empty'));
       return;
     }
 
@@ -151,11 +152,11 @@ const RelaySettings: React.FC = () => {
         loadRelays(true); // Now capabilities are guaranteed to be populated
         void announceRelays();
       } else {
-        setError('Failed to add relay');
+        setError(t('Failed to add relay'));
       }
     } catch (err) {
       console.error('Error adding relay:', err);
-      setError('Error adding relay');
+      setError(t('Error adding relay'));
     } finally {
       setLoading(false);
     }
@@ -183,7 +184,7 @@ const RelaySettings: React.FC = () => {
         return;
       }
       console.error('Failed to publish the relay list:', err);
-      setError('Could not publish your relay list');
+      setError(t('Could not publish your relay list'));
     }
   };
 
@@ -196,7 +197,7 @@ const RelaySettings: React.FC = () => {
       void announceRelays();
     } catch (err) {
       console.error('Error removing relay:', err);
-      setError('Error removing relay');
+      setError(t('Error removing relay'));
     } finally {
       setLoading(false);
     }
@@ -228,7 +229,7 @@ const RelaySettings: React.FC = () => {
       await loadRelays(true); // Fetch capabilities when reconnecting
     } catch (err) {
       console.error('Error reconnecting relays:', err);
-      setError('Error reconnecting relays');
+      setError(t('Error reconnecting relays'));
     } finally {
       setLoading(false);
     }
@@ -242,20 +243,20 @@ const RelaySettings: React.FC = () => {
 
   return (
     <section className="settings-section">
-      <h2>Relay Management</h2>
+      <h2>{t("Relay Management")}</h2>
 
       <div className="relay-stats">
         <div className="relay-stat">
-          <span className="relay-stat-label">Your Relays</span>
+          <span className="relay-stat-label">{t("Your Relays")}</span>
           <span className="relay-stat-value">{ownRelays.length}</span>
         </div>
         <div className="relay-stat">
-          <span className="relay-stat-label">Connected</span>
+          <span className="relay-stat-label">{t("Connected")}</span>
           <span className="relay-stat-value">{relays.filter(r => r.connected).length}</span>
         </div>
         {fromFollows.length > 0 && (
           <div className="relay-stat">
-            <span className="relay-stat-label">From your follows</span>
+            <span className="relay-stat-label">{t("From your follows")}</span>
             <span className="relay-stat-value">{fromFollows.length}</span>
           </div>
         )}
@@ -267,7 +268,7 @@ const RelaySettings: React.FC = () => {
           onClick={handleReconnectAll}
           disabled={loading}
         >
-          {loading ? 'Reconnecting...' : 'Reconnect All Relays'}
+          {loading ? t('Reconnecting...') : t('Reconnect All Relays')}
         </button>
       </div>
 
@@ -276,7 +277,7 @@ const RelaySettings: React.FC = () => {
           <input
             type="text"
             className="relay-input"
-            placeholder="wss://relay.example.com"
+            placeholder={t("wss://relay.example.com")}
             value={newRelayUrl}
             onChange={(e) => setNewRelayUrl(e.target.value)}
             disabled={loading}
@@ -286,7 +287,7 @@ const RelaySettings: React.FC = () => {
             className="add-relay-btn"
             disabled={loading}
           >
-            {loading ? 'Adding...' : 'Add Relay'}
+            {loading ? t('Adding...') : t('Add Relay')}
           </button>
         </div>
       </form>
@@ -300,43 +301,40 @@ const RelaySettings: React.FC = () => {
         {needsFirstList ? (
           <>
             <p className="settings-hint">
-              No relay list of yours could be found. If you keep one in another client, publishing
-              from here would replace it — open that client instead. If you have never had one,
-              publishing lets others find where you post.
+              {t("No relay list of yours could be found. If you keep one in another client, publishing from here would replace it — open that client instead. If you have never had one, publishing lets others find where you post.")}
             </p>
             <button
               type="button"
               className="add-relay-btn"
               onClick={() => { setNeedsFirstList(false); void announceRelays({ createIfMissing: true }); }}
             >
-              Publish my relay list anyway
+              {t("Publish my relay list anyway")}
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-small"
               onClick={() => setNeedsFirstList(false)}
             >
-              Leave it alone
+              {t("Leave it alone")}
             </button>
           </>
         ) : (
           <>
             <p className="settings-hint">
-              Other clients find where you post by reading the relay list you publish (NIP-65).
-              Publishing from here keeps every relay already in it and adds the ones above.
+              {t("Other clients find where you post by reading the relay list you publish (NIP-65). Publishing from here keeps every relay already in it and adds the ones above.")}
             </p>
             <button type="button" className="add-relay-btn" onClick={() => announceRelays()}>
-              {published ? '✓ Published' : 'Publish my relay list'}
+              {published ? '✓ Published' : t('Publish my relay list')}
             </button>
           </>
         )}
       </div>
 
       <div className="relays-list">
-        <h3 style={{ marginTop: 0 }}>Configured Relays</h3>
+        <h3 style={{ marginTop: 0 }}>{t("Configured Relays")}</h3>
         {ownRelays.length === 0 ? (
           <div className="no-relays">
-            <p>No relays configured. Add one above to get started.</p>
+            <p>{t("No relays configured. Add one above to get started.")}</p>
           </div>
         ) : (
           [...ownRelays, ...fromFollows].map((relay, index) => {
@@ -347,10 +345,9 @@ const RelaySettings: React.FC = () => {
             <React.Fragment key={relay.url}>
             {opensTheirs && (
               <div className="relay-group-heading">
-                <h3>Read because you follow people there</h3>
+                <h3>{t("Read because you follow people there")}</h3>
                 <p>
-                  Opened from the relay lists those accounts publish (NIP-65), so their posts
-                  arrive here. Read only, never published to, and not part of the relays above.
+                  {t("Opened from the relay lists those accounts publish (NIP-65), so their posts arrive here. Read only, never published to, and not part of the relays above.")}
                 </p>
               </div>
             )}
@@ -364,15 +361,15 @@ const RelaySettings: React.FC = () => {
                   {relay.outbox && (
                     <span
                       className="relay-outbox-mark"
-                      title="Opened because somebody you follow publishes here (NIP-65). Read only, and not saved with your own relays."
+                      title={t("Opened because somebody you follow publishes here (NIP-65). Read only, and not saved with your own relays.")}
                     >
-                      from your follows
+                      {t("from your follows")}
                     </span>
                   )}
                 </div>
                 <div className={`relay-status ${relay.connected ? 'connected' : 'disconnected'}`}>
                   <span className="relay-status-indicator"></span>
-                  {relay.connected ? 'Connected' : 'Disconnected'}
+                  {relay.connected ? t('Connected') : t('Disconnected')}
                 </div>
               </div>
 
@@ -394,7 +391,7 @@ const RelaySettings: React.FC = () => {
                         href={relay.paymentsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="Opens this relay's payment page"
+                        title={t("Opens this relay's payment page")}
                       >
                         💳 Payment required{relay.feeSummary ? ` — ${relay.feeSummary}` : ''} ↗
                       </a>
@@ -405,12 +402,12 @@ const RelaySettings: React.FC = () => {
                     )
                   )}
                   {relay.restrictedWrites && (
-                    <span className="capability-indicator restricted" title="This relay only accepts posts from accounts it has approved">
+                    <span className="capability-indicator restricted" title={t("This relay only accepts posts from accounts it has approved")}>
                       ✍️ Restricted writes
                     </span>
                   )}
                   {relay.authRequired && (
-                    <span className="capability-indicator restricted" title="NIP-42: this relay requires you to authenticate with your key before it accepts posts">
+                    <span className="capability-indicator restricted" title={t("NIP-42: this relay requires you to authenticate with your key before it accepts posts")}>
                       🔒 Auth required
                     </span>
                   )}
@@ -430,7 +427,7 @@ const RelaySettings: React.FC = () => {
                       checked={relay.read}
                       onChange={() => handleToggleRead(relay.url)}
                     />
-                    <span>Enable Reading</span>
+                    <span>{t("Enable Reading")}</span>
                   </label>
                 </div>
                 <div className="capability">
@@ -447,7 +444,7 @@ const RelaySettings: React.FC = () => {
                       disabled={!canWrite(relay)}
                       onChange={() => handleToggleWrite(relay.url)}
                     />
-                    <span>Writable (Publish)</span>
+                    <span>{t("Writable (Publish)")}</span>
                   </label>
                 </div>
               </div>
@@ -457,7 +454,7 @@ const RelaySettings: React.FC = () => {
                 onClick={() => handleRemoveRelay(relay.url)}
                 disabled={loading}
               >
-                Remove Relay
+                {t("Remove Relay")}
               </button>
             </div>
             </React.Fragment>
@@ -475,14 +472,13 @@ const RelaySettings: React.FC = () => {
           className="feed-trail-toggle"
           onClick={() => setShowTrail(open => !open)}
         >
-          {showTrail ? 'Hide feed activity' : 'Feed activity'}
+          {showTrail ? t('Hide feed activity') : t('Feed activity')}
         </button>
 
         {showTrail && (
           <>
             <p className="settings-hint">
-              The last few things the timeline did: what arrived, what waited behind the
-              "new posts" button, and what happened when it was pressed.
+              {t("The last few things the timeline did: what arrived, what waited behind the \"new posts\" button, and what happened when it was pressed.")}
             </p>
             <pre className="feed-trail-lines">{trail.join('\n') || 'Nothing recorded yet'}</pre>
             <button
@@ -495,11 +491,11 @@ const RelaySettings: React.FC = () => {
                   setTrailCopied(true);
                   setTimeout(() => setTrailCopied(false), 2000);
                 } catch {
-                  prompt('Copy this:', text);
+                  prompt(t('Copy this:'), text);
                 }
               }}
             >
-              {trailCopied ? '✓ Copied' : 'Copy'}
+              {trailCopied ? '✓ Copied' : t('Copy')}
             </button>
           </>
         )}
@@ -514,15 +510,13 @@ const RelaySettings: React.FC = () => {
           className="feed-trail-toggle"
           onClick={() => setShowMemory(open => !open)}
         >
-          {showMemory ? 'Hide memory' : 'Memory'}
+          {showMemory ? t('Hide memory') : t('Memory')}
         </button>
 
         {showMemory && (
           <>
             <p className="settings-hint">
-              What this tab is holding, every five minutes since it was opened, and now.
-              If the app grows over a long session, whichever column keeps climbing is the
-              cause — copy it and send it over.
+              {t("What this tab is holding, every five minutes since it was opened, and now. If the app grows over a long session, whichever column keeps climbing is the cause — copy it and send it over.")}
             </p>
             <pre className="feed-trail-lines">{memory}</pre>
             <button
@@ -534,11 +528,11 @@ const RelaySettings: React.FC = () => {
                   setMemoryCopied(true);
                   setTimeout(() => setMemoryCopied(false), 2000);
                 } catch {
-                  prompt('Copy this:', memory);
+                  prompt(t('Copy this:'), memory);
                 }
               }}
             >
-              {memoryCopied ? '✓ Copied' : 'Copy'}
+              {memoryCopied ? '✓ Copied' : t('Copy')}
             </button>
           </>
         )}

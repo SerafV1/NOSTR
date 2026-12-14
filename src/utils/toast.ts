@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /**
  * Short notices at the foot of the screen: something is happening, it
  * happened, or it did not.
@@ -80,7 +81,7 @@ export async function withToast<T>(
     return result;
   } catch (error) {
     const reason = error instanceof Error ? error.message : '';
-    updateToast(id, text.failed ? `${text.failed}${reason ? ` — ${reason}` : ''}` : reason || 'Something went wrong', 'error');
+    updateToast(id, text.failed ? `${text.failed}${reason ? ` — ${reason}` : ''}` : reason || t('Something went wrong'), 'error');
     throw error;
   }
 }
@@ -114,8 +115,8 @@ export async function throughExtension<T>(request: Promise<T>, what = 'request')
     asked = true;
     waitingOnExtension += 1;
     const text = waitingOnExtension > 1
-      ? `Approve ${waitingOnExtension} requests in your nostr extension…`
-      : `Approve the ${what} in your nostr extension…`;
+      ? t('Approve {count} requests in your nostr extension…', { count: waitingOnExtension })
+      : t('Approve the {what} in your nostr extension…', { what: t(what) });
     if (extensionToast === null) extensionToast = showToast(text, 'pending');
     else updateToast(extensionToast, text, 'pending');
   }, 700);
@@ -125,8 +126,8 @@ export async function throughExtension<T>(request: Promise<T>, what = 'request')
     if (asked) {
       const reason = error instanceof Error ? error.message : '';
       const timedOut = /time|respond/i.test(reason);
-      const id = showToast(timedOut ? 'The extension did not answer in time' : 'The extension declined the request', 'error');
-      lastDecline = { id, at: Date.now(), text: timedOut ? 'the extension did not answer in time' : 'the extension declined' };
+      const id = showToast(timedOut ? t('The extension did not answer in time') : t('The extension declined the request'), 'error');
+      lastDecline = { id, at: Date.now(), text: timedOut ? t('the extension did not answer in time') : t('the extension declined') };
     }
     throw error;
   } finally {

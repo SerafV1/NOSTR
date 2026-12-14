@@ -1,3 +1,4 @@
+import { t, getLanguage } from '../i18n';
 /**
  * Utility functions for the NOSTR app
  */
@@ -13,12 +14,13 @@ export function formatDate(date: Date): string {
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) return 'now';
-  if (diffMins < 60) return `${diffMins}m`;
-  if (diffHours < 24) return `${diffHours}h`;
-  if (diffDays < 7) return `${diffDays}d`;
+  if (diffMins < 1) return t('now');
+  if (diffMins < 60) return t('{n}m', { n: diffMins });
+  if (diffHours < 24) return t('{n}h', { n: diffHours });
+  if (diffDays < 7) return t('{n}d', { n: diffDays });
 
-  return date.toLocaleDateString();
+  // In the order the reader's language writes dates
+  return date.toLocaleDateString(getLanguage() === 'en' ? undefined : getLanguage());
 }
 
 /**

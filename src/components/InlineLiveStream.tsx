@@ -8,6 +8,7 @@ import { formatAddress } from '../utils/helpers';
 import StreamSurface from './StreamSurface';
 import { PlayIcon } from './Icons';
 import { somebodyPlaying, takeTurn, useStartWhenSeen } from '../utils/streamTurn';
+import { t } from '../i18n';
 
 interface InlineLiveStreamProps {
   /** The stream's address, however it was written in the note */
@@ -158,7 +159,7 @@ const InlineLiveStream: React.FC<InlineLiveStreamProps> = ({ naddr, href }) => {
   }
 
   if (!stream) {
-    return <div className="inline-stream-card inline-stream-loading">Loading stream…</div>;
+    return <div className="inline-stream-card inline-stream-loading">{t("Loading stream…")}</div>;
   }
 
   if (playing && playable) {
@@ -173,14 +174,14 @@ const InlineLiveStream: React.FC<InlineLiveStreamProps> = ({ naddr, href }) => {
               <button
                 type="button"
                 onClick={() => slotRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                title="Back to the post"
+                title={t("Back to the post")}
               >
                 ↑
               </button>
               <button
                 type="button"
                 onClick={() => { setPlaying(false); setDocked(false); setAuto(false); }}
-                title="Close the player"
+                title={t("Close the player")}
               >
                 ✕
               </button>
@@ -206,7 +207,7 @@ const InlineLiveStream: React.FC<InlineLiveStreamProps> = ({ naddr, href }) => {
             type="button"
             className="inline-stream-art-play"
             onClick={(e) => { e.stopPropagation(); setAuto(false); setPlaying(true); }}
-            title="Play the stream here"
+            title={t("Play the stream here")}
           >
             <PlayIcon />
           </button>
@@ -222,7 +223,7 @@ const InlineLiveStream: React.FC<InlineLiveStreamProps> = ({ naddr, href }) => {
             type="button"
             className="inline-stream-zoom"
             onClick={(e) => { e.stopPropagation(); setZoomed(true); }}
-            title={playable ? 'Watch it large' : 'Enlarge the picture'}
+            title={playable ? t('Watch it large') : t('Enlarge the picture')}
           >
             ⤢
           </button>

@@ -8,6 +8,7 @@ import { loadCustomFeeds, addCustomFeed } from '../utils/customFeeds';
 import EventCard from './EventCard';
 import Pic from './Pic';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 const MAX_RECENT_SEARCHES = 8;
 
@@ -252,7 +253,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToPr
       <div className="search-container">
         <form className="search-form" onSubmit={handleSearch}>
           <div className="search-header">
-            <h1>Search NOSTR</h1>
+            <h1>{t("Search NOSTR")}</h1>
           </div>
 
           <div className="search-input-wrapper" ref={containerRef}>
@@ -260,7 +261,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToPr
               <input
                 type="text"
                 className="search-input"
-                placeholder="Search feeds, people, media, zaps, topics..."
+                placeholder={t("Search feeds, people, media, zaps, topics...")}
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setShowSuggestions(true); }}
                 onFocus={() => setShowSuggestions(true)}
@@ -271,7 +272,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToPr
                 className="btn btn-primary"
                 disabled={!query.trim() || isLoading}
               >
-                {isLoading ? '⟳ Searching...' : 'Search'}
+                {isLoading ? '⟳ Searching...' : t('Search')}
               </button>
             </div>
 
@@ -279,7 +280,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToPr
               <div className="search-suggestions">
                 {query.trim().length === 0 && recentSearches.length > 0 && (
                   <div className="suggestions-section">
-                    <div className="suggestions-section-label">Recent</div>
+                    <div className="suggestions-section-label">{t("Recent")}</div>
                     {recentSearches.map(term => (
                       <button
                         key={term}
@@ -296,7 +297,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToPr
 
                 {query.trim().length > 0 && suggestedPeople.length > 0 && (
                   <div className="suggestions-section">
-                    <div className="suggestions-section-label">People</div>
+                    <div className="suggestions-section-label">{t("People")}</div>
                     {suggestedPeople.map(profile => (
                       <button
                         key={profile.pubkey}
@@ -319,7 +320,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToPr
 
                 {query.trim().length > 0 && !query.trim().includes(' ') && (
                   <div className="suggestions-section">
-                    <div className="suggestions-section-label">Topic</div>
+                    <div className="suggestions-section-label">{t("Topic")}</div>
                     <button
                       type="button"
                       className="suggestion-item"
@@ -363,8 +364,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToPr
             <div className="empty-state">
               <p>
                 {activeTab === 'topics'
-                  ? 'Enter a hashtag to browse a topic'
-                  : 'Enter a search query to get started'}
+                  ? t('Enter a hashtag to browse a topic')
+                  : t('Enter a search query to get started')}
               </p>
             </div>
           )}

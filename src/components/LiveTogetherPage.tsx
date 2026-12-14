@@ -13,6 +13,7 @@ import RichText from './RichText';
 import FollowButton from './FollowButton';
 import ComposeModal from './ComposeModal';
 import { ZapIcon, ShareIcon } from './Icons';
+import { t } from '../i18n';
 
 interface LiveTogetherPageProps {
   /** The streams to watch at once, in the order the address named them */
@@ -128,7 +129,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
   if (watched.length === 0) {
     return (
       <div className="live-together-page">
-        <div className="error">Neither stream could be found</div>
+        <div className="error">{t("Neither stream could be found")}</div>
       </div>
     );
   }
@@ -147,7 +148,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
     <div className="live-together-page">
       {sharing && (
         <ComposeModal
-          title="Share this stream"
+          title={t("Share this stream")}
           initialContent={streamShareText(sharing.info, sharing.naddr, CredentialManager.getPublicKey())}
           onClose={() => setSharing(null)}
           onPublished={() => setSharing(null)}
@@ -173,7 +174,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                 <div className="live-together-tile-head">
                   <h2 title={stream.info.title}>{stream.info.title}</h2>
                   {stream.info.status === 'live'
-                    ? <span className="live-stream-badge">LIVE</span>
+                    ? <span className="live-stream-badge">{t("LIVE")}</span>
                     : (
                       <span className="live-together-tile-ended">
                         {stream.info.status === 'planned' ? 'Not started' : 'Ended'}
@@ -182,7 +183,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                   {stream.info.currentParticipants !== undefined && (
                     <span
                       className="live-stream-viewers-count"
-                      title="The number the broadcaster's own software publishes — nostr has no other source for it"
+                      title={t("The number the broadcaster's own software publishes — nostr has no other source for it")}
                     >
                       👁 {stream.info.currentParticipants} viewers
                     </span>
@@ -194,7 +195,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                     type="button"
                     className="live-together-tile-who"
                     onClick={() => onNavigateToProfile(stream.info.hostPubkey)}
-                    title="Open this streamer"
+                    title={t("Open this streamer")}
                   >
                     {stream.profile?.picture && (
                       <img src={stream.profile.picture} alt="" loading="lazy" decoding="async" />
@@ -235,7 +236,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                     type="button"
                     className="live-together-alone"
                     onClick={() => setSharing(stream)}
-                    title="Post this stream to nostr"
+                    title={t("Post this stream to nostr")}
                   >
                     <ShareIcon /> Share
                   </button>
@@ -248,7 +249,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                     type="button"
                     className="live-together-alone"
                     onClick={() => navigate(`/live/${stream.naddr}`)}
-                    title="Leave the other stream and watch this one on its own"
+                    title={t("Leave the other stream and watch this one on its own")}
                   >
                     ⤢ Only this stream
                   </button>
@@ -259,7 +260,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                     can know. Only the room being read is subscribed to, so
                     only that tile has any to show. */}
                 {stream.naddr === chatting.naddr && inChat.length > 0 && (
-                  <div className="live-stream-faces" title="In this chat">
+                  <div className="live-stream-faces" title={t("In this chat")}>
                     {inChat.slice(0, VISIBLE_FACES).map(person => (
                       <button
                         key={person.pubkey}

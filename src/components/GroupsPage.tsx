@@ -63,6 +63,7 @@ import {
 } from '../nostr/concordStore';
 import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 interface GroupsPageProps {
   /** The account's own relays, which is where the shared list of groups lives */
@@ -134,7 +135,7 @@ const plural = (role: string): string => {
  * groups people are in through Armada, Chachi or 0xchat.
  */
 const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToProfile, onNavigateToNote, onNavigateToTopic }) => {
-  usePageMeta({ title: 'Groups', description: 'Public rooms and communities on nostr, read and joined from RAZR.' });
+  usePageMeta({ title: 'Groups', description: t('Public rooms and communities on nostr, read and joined from RAZR.') });
   // A server and a group each have an address of their own, so either can be
   // linked to and opened straight into
   const { server, groupId, communityId } = useParams();
@@ -423,7 +424,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
       setActive(null);
       navigate(`/c/${made.id}`);
     } catch (error) {
-      setCommunityError(error instanceof Error ? error.message : 'Could not make it');
+      setCommunityError(error instanceof Error ? error.message : t('Could not make it'));
     } finally {
       setCommunityBusy(false);
     }
@@ -781,7 +782,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
       const blob = await BlossomClient.uploadFile(file, undefined, setUploadPct);
       addToDraft(blob.url);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Could not upload that picture');
+      setNotice(error instanceof Error ? error.message : t('Could not upload that picture'));
     } finally {
       setUploadPct(null);
     }
@@ -831,7 +832,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
         setInviteCode('');
         setNotice(activeInfo?.isOpen
           ? null
-          : 'The request is with the group\'s admins now.');
+          : t('The request is with the group\'s admins now.'));
       }
     } catch (error) {
       const said = error instanceof Error ? error.message : String(error);
@@ -907,7 +908,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
       const blob = await BlossomClient.uploadFile(file, undefined, setUploadPct);
       setNewGroup(current => ({ ...current, picture: blob.url }));
     } catch (error) {
-      setMakeError(error instanceof Error ? error.message : 'Could not upload that picture');
+      setMakeError(error instanceof Error ? error.message : t('Could not upload that picture'));
     } finally {
       setUploadPct(null);
     }
@@ -971,11 +972,10 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
     <div className={`groups-page ${active ? 'reading' : 'browsing'}`}>
       {/* The relays, which is to say the servers */}
       <aside className="groups-relays">
-        <h2>Servers</h2>
+        <h2>{t("Servers")}</h2>
         {relays.length === 0 && (
           <div className="groups-empty">
-            None yet. Join a group in any nostr app and its server turns up
-            here, or add one below.
+            {t("None yet. Join a group in any nostr app and its server turns up here, or add one below.")}
           </div>
         )}
         {/* What can be done with a server belongs to that server, not to a
@@ -1008,7 +1008,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
 
         {canSign && (
           <div className="groups-encrypted">
-            <h2>No server</h2>
+            <h2>{t("No server")}</h2>
             {communities.map(info => (
               <button
                 key={info.id}
@@ -1066,7 +1066,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
               type="text"
               value={newRelay}
               autoFocus
-              placeholder="address, link or naddr"
+              placeholder={t("address, link or naddr")}
               onChange={e => { setNewRelay(e.target.value); setAddError(null); }}
               onKeyDown={e => {
                 if (e.key === 'Enter') addCommunity();
@@ -1074,13 +1074,12 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
               }}
             />
             <div className="groups-add-community-buttons">
-              <button type="button" onClick={() => { setAdding(false); setAddError(null); }}>Cancel</button>
-              <button type="button" className="groups-join-btn" onClick={addCommunity}>Add</button>
+              <button type="button" onClick={() => { setAdding(false); setAddError(null); }}>{t("Cancel")}</button>
+              <button type="button" className="groups-join-btn" onClick={addCommunity}>{t("Add")}</button>
             </div>
             {addError && <p className="groups-empty">{addError}</p>}
             <p className="groups-empty">
-              Anything works: wss://groups.example.com, a link somebody sent, or the naddr another
-              app hands out.
+              {t("Anything works: wss://groups.example.com, a link somebody sent, or the naddr another app hands out.")}
             </p>
           </div>
         )}
@@ -1105,7 +1104,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                     onClick={() => setOpenChannel(channel.id)}
                   >
                     <span className="groups-item-name">#{channel.name}</span>
-                    {channel.private && <span className="groups-item-in" title="Private channel">🔒</span>}
+                    {channel.private && <span className="groups-item-in" title={t("Private channel")}>🔒</span>}
                   </button>
                 ))}
                 {/* Anyone holding the control key can add one; for now that
@@ -1115,14 +1114,14 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                     type="button"
                     className="groups-add-community"
                     onClick={async () => {
-                      const name = window.prompt('What is the channel called?')?.trim();
+                      const name = window.prompt(t('What is the channel called?'))?.trim();
                       if (!name) return;
                       try {
                         const updated = await makeChannel(info, name.replace(/^#/, ''));
                         setCommunities(heldCommunities());
                         setOpenChannel(updated.channels[updated.channels.length - 1].id);
                       } catch (error) {
-                        alert(error instanceof Error ? error.message : 'Could not add that channel');
+                        alert(error instanceof Error ? error.message : t('Could not add that channel'));
                       }
                     }}
                   >
@@ -1131,7 +1130,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 )}
 
                 <p className="groups-empty">
-                  No server holds this one. Only the people with its key can read a word of it.
+                  {t("No server holds this one. Only the people with its key can read a word of it.")}
                 </p>
               </>
             );
@@ -1153,19 +1152,19 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 title={`Make a group on ${relayLabel(activeRelay)}`}
               >
                 <strong>+ New group</strong>
-                <span>Public or private, held by this server</span>
+                <span>{t("Public or private, held by this server")}</span>
               </button>
             )}
             <input
               className="groups-search"
               type="text"
               value={search}
-              placeholder="search groups…"
+              placeholder={t("search groups…")}
               onChange={e => setSearch(e.target.value)}
             />
-            {loadingGroups && <div className="groups-empty">Looking…</div>}
+            {loadingGroups && <div className="groups-empty">{t("Looking…")}</div>}
             {!loadingGroups && shownGroups.length === 0 && (
-              <div className="groups-empty">Nothing here to read.</div>
+              <div className="groups-empty">{t("Nothing here to read.")}</div>
             )}
           </>
         )}
@@ -1178,10 +1177,10 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
           >
             <span className="groups-item-name">{group.name}</span>
             {inGroup({ relay: group.relay, id: group.id }) && (
-              <span className="groups-item-in" title="You are in this group">✓</span>
+              <span className="groups-item-in" title={t("You are in this group")}>✓</span>
             )}
             {!group.isOpen && (
-              <span className="groups-item-closed" title="By invitation">🔒</span>
+              <span className="groups-item-closed" title={t("By invitation")}>🔒</span>
             )}
             {group.members !== undefined && (
               <span className="groups-item-count">{group.members}</span>
@@ -1207,7 +1206,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
             </label>
 
             <label>
-              What it is for
+              {t("What it is for")}{' '}
               <textarea
                 value={newGroup.about}
                 rows={3}
@@ -1224,7 +1223,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 <input type="file" accept="image/*" hidden onChange={pickGroupPicture} />
               </label>
               {newGroup.picture && (
-                <button type="button" onClick={() => setNewGroup({ ...newGroup, picture: '' })}>Remove</button>
+                <button type="button" onClick={() => setNewGroup({ ...newGroup, picture: '' })}>{t("Remove")}</button>
               )}
             </div>
 
@@ -1237,18 +1236,17 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 className={newGroup.publicGroup ? 'chosen' : ''}
                 onClick={() => setNewGroup({ ...newGroup, publicGroup: true, open: true })}
               >
-                <strong>Public</strong>
-                <span>Anyone may read it, and anyone may join</span>
+                <strong>{t("Public")}</strong>
+                <span>{t("Anyone may read it, and anyone may join")}</span>
               </button>
               <button
                 type="button"
                 className={!newGroup.publicGroup ? 'chosen' : ''}
                 onClick={() => setNewGroup({ ...newGroup, publicGroup: false, open: false })}
               >
-                <strong>Private</strong>
+                <strong>{t("Private")}</strong>
                 <span>
-                  Only members may read it, and joining is by invitation. The server
-                  holding it enforces that — and can read what is said.
+                  {t("Only members may read it, and joining is by invitation. The server holding it enforces that — and can read what is said.")}
                 </span>
               </button>
             </div>
@@ -1260,21 +1258,21 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                   checked={newGroup.open}
                   onChange={e => setNewGroup({ ...newGroup, open: e.target.checked })}
                 />
-                Anyone may join without being asked in
+                {t("Anyone may join without being asked in")}
               </label>
             )}
 
             {makeError && <div className="groups-notice">{makeError}</div>}
 
             <div className="groups-make-buttons">
-              <button type="button" onClick={() => setMaking(false)} disabled={makingBusy}>Cancel</button>
+              <button type="button" onClick={() => setMaking(false)} disabled={makingBusy}>{t("Cancel")}</button>
               <button
                 type="button"
                 className="groups-join-btn"
                 onClick={() => void makeGroup()}
                 disabled={makingBusy || !newGroup.name.trim()}
               >
-                {makingBusy ? 'Making…' : 'Make it'}
+                {makingBusy ? t('Making…') : t('Make it')}
               </button>
             </div>
           </div>
@@ -1285,12 +1283,9 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
       {makingCommunity && (
         <div className="groups-make-overlay">
           <div className="groups-make">
-            <h3>New encrypted community</h3>
+            <h3>{t("New encrypted community")}</h3>
             <p className="dm-make-note">
-              No server holds this one. Its messages are readable only by the people holding
-              its key — not by any relay, and not by whoever runs one. You are its owner, and
-              what it is stays inside the community's own signed state, where no relay can
-              change it.
+              {t("No server holds this one. Its messages are readable only by the people holding its key — not by any relay, and not by whoever runs one. You are its owner, and what it is stays inside the community's own signed state, where no relay can change it.")}
             </p>
 
             <label>
@@ -1305,7 +1300,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
             </label>
 
             <label>
-              What it is for
+              {t("What it is for")}{' '}
               <input
                 type="text"
                 value={makingCommunity.about}
@@ -1326,7 +1321,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 onClick={() => void startCommunity()}
                 disabled={communityBusy || !makingCommunity.name.trim()}
               >
-                {communityBusy ? 'Making…' : 'Make it'}
+                {communityBusy ? t('Making…') : t('Make it')}
               </button>
             </div>
           </div>
@@ -1355,7 +1350,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
       {!openCommunity && <section className="groups-chat">
         {!active ? (
           <div className="groups-empty groups-nothing-open">
-            <p>Pick a group to read it.</p>
+            <p>{t("Pick a group to read it.")}</p>
           </div>
         ) : (
           <>
@@ -1364,7 +1359,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 type="button"
                 className="groups-back"
                 onClick={() => setActive(null)}
-                title="Back to the list"
+                title={t("Back to the list")}
               >
                 ←
               </button>
@@ -1376,13 +1371,13 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 type="button"
                 className="groups-share-btn"
                 onClick={() => void shareLink(addressOf(active.relay, active.id), 'group')}
-                title="Copy a link to this group"
+                title={t("Copy a link to this group")}
               >
                 {copied === 'group' ? 'Link copied' : 'Share'}
               </button>
               {canSign && (
                 <button type="button" className="groups-join-btn" onClick={pressJoin}>
-                  {isJoined ? 'Leave' : askingForCode ? 'Join with code' : 'Join'}
+                  {isJoined ? t('Leave') : askingForCode ? t('Join with code') : t('Join')}
                 </button>
               )}
             </header>
@@ -1392,7 +1387,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 <input
                   type="text"
                   value={inviteCode}
-                  placeholder="invitation code"
+                  placeholder={t("invitation code")}
                   onChange={e => setInviteCode(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') pressJoin(); }}
                 />
@@ -1405,9 +1400,9 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
             {notice && <div className="groups-notice">{notice}</div>}
 
             <div className="groups-messages" ref={messagesRef}>
-              {loadingChat && <div className="groups-empty">Reading…</div>}
+              {loadingChat && <div className="groups-empty">{t("Reading…")}</div>}
               {!loadingChat && messages.length === 0 && (
-                <div className="groups-empty">Nobody has said anything yet.</div>
+                <div className="groups-empty">{t("Nobody has said anything yet.")}</div>
               )}
               {messages.map(message => (
                 <div
@@ -1498,7 +1493,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
 
                     {canSign && (
                       <div className="groups-message-actions">
-                        <button type="button" onClick={() => setReplyingTo(message)} title="Reply">
+                        <button type="button" onClick={() => setReplyingTo(message)} title={t("Reply")}>
                           <ReplyIcon />
                         </button>
                         <ZapButton
@@ -1534,7 +1529,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
               >
                 ↓ {missed > 0
                   ? `${missed} new message${missed === 1 ? '' : 's'}`
-                  : 'Jump to latest'}
+                  : t('Jump to latest')}
               </button>
             )}
 
@@ -1554,7 +1549,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                         return said ? `: ${said.slice(0, 48)}` : '';
                       })()}
                     </span>
-                    <button type="button" onClick={() => setReplyingTo(null)} title="Never mind">✕</button>
+                    <button type="button" onClick={() => setReplyingTo(null)} title={t("Never mind")}>✕</button>
                   </div>
                 )}
                 <textarea
@@ -1572,7 +1567,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                     <button
                       type="button"
                       ref={emoji.triggerRef}
-                      title="Emoji"
+                      title={t("Emoji")}
                       onClick={() => {
                         if (showEmoji) { setShowEmoji(false); return; }
                         emoji.openPopup();
@@ -1592,7 +1587,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                     <button
                       type="button"
                       ref={gifs.triggerRef}
-                      title="GIF"
+                      title={t("GIF")}
                       onClick={() => {
                         if (showGifs) { setShowGifs(false); return; }
                         gifs.openPopup();
@@ -1608,7 +1603,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                     )}
                   </div>
 
-                  <label className="groups-upload" title="Picture">
+                  <label className="groups-upload" title={t("Picture")}>
                     {uploadPct === null ? '🖼' : `${uploadPct}%`}
                     <input type="file" accept="image/*" hidden onChange={addPicture} />
                   </label>
@@ -1620,11 +1615,11 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                   onClick={() => void send()}
                   disabled={sending || !draft.trim()}
                 >
-                  {sending ? 'Sending…' : 'Send'}
+                  {sending ? t('Sending…') : t('Send')}
                 </button>
               </div>
             ) : (
-              <div className="groups-notice">Log in to take part.</div>
+              <div className="groups-notice">{t("Log in to take part.")}</div>
             )}
           </>
         )}

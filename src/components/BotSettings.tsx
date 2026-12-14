@@ -5,6 +5,7 @@ import { UserProfile } from '../types';
 import { formatAddress } from '../utils/helpers';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
+import { t } from '../i18n';
 
 /**
  * Bots hidden without being muted one by one, and the way to let any of
@@ -68,9 +69,9 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
       reload();
       setNote(added > 0
         ? `${added} added to your nostr mute list — other clients will hide them too.`
-        : 'They are all on your mute list already.');
+        : t('They are all on your mute list already.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : 'The mute list could not be updated.');
+      setNote(error instanceof Error ? error.message : t('The mute list could not be updated.'));
     } finally {
       setAdding(false);
     }
@@ -83,13 +84,13 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
       <div key={pubkey} className="muted-row">
         {pick && (
           onList.has(pubkey)
-            ? <span className="bot-on-list" title="Already on your nostr mute list">✓ muted</span>
+            ? <span className="bot-on-list" title={t("Already on your nostr mute list")}>✓ muted</span>
             : <input
                 type="checkbox"
                 className="bot-pick"
                 checked={picked.has(pubkey)}
                 onChange={() => toggle(pubkey)}
-                title="Pick for your nostr mute list"
+                title={t("Pick for your nostr mute list")}
               />
         )}
         <span className="muted-person">
@@ -108,7 +109,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
 
   return (
     <div className="bot-settings">
-      <h2>Bots</h2>
+      <h2>{t("Bots")}</h2>
       <p className="settings-description">
         Accounts that say they are bots (<code>"bot": true</code> in their profile, NIP-24) are hidden
         everywhere a mute reaches — replies, feeds, notifications, messages and stream chat — as soon as
@@ -117,7 +118,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
 
       <label className="bot-option">
         <input type="checkbox" checked={settings.enabled} onChange={e => change({ enabled: e.target.checked })} />
-        Hide bots automatically
+        {t("Hide bots automatically")}
       </label>
       <label className={`bot-option ${settings.enabled ? '' : 'disabled'}`}>
         <input
@@ -126,8 +127,8 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
           disabled={!settings.enabled}
           onChange={e => change({ byName: e.target.checked })}
         />
-        Also hide accounts whose name ends in “bot”
-        <span className="bot-option-hint">for bots that do not say so in their profile — may catch a person now and then</span>
+        {t("Also hide accounts whose name ends in “bot”")}{' '}
+        <span className="bot-option-hint">{t("for bots that do not say so in their profile — may catch a person now and then")}</span>
       </label>
       <label className={`bot-option ${settings.enabled ? '' : 'disabled'}`}>
         <input
@@ -136,10 +137,9 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
           disabled={!settings.enabled}
           onChange={e => change({ spam: e.target.checked })}
         />
-        Also hide link spam in replies
+        {t("Also hide link spam in replies")}{' '}
         <span className="bot-option-hint">
-          a reply or mention with a link, from an account with no profile, written in disguised letters
-          (“EТhereum”), or in the words wallet scams use (airdrop, eligibility, claim your allocation)
+          {t("a reply or mention with a link, from an account with no profile, written in disguised letters (“EТhereum”), or in the words wallet scams use (airdrop, eligibility, claim your allocation)")}
         </span>
       </label>
 
@@ -150,7 +150,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
           disabled={!settings.enabled}
           onChange={e => change({ publish: e.target.checked })}
         />
-        Also add each new one to my nostr mute list
+        {t("Also add each new one to my nostr mute list")}{' '}
         <span className="bot-option-hint">
           so other clients hide them too — signed in a batch every few seconds; with an extension, each batch asks to be approved
         </span>
@@ -160,13 +160,13 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
         <>
           <h3>Hidden ({hidden.length})</h3>
           {hidden.length === 0 ? (
-            <p className="settings-description">No bots met yet. They are listed here as they turn up.</p>
+            <p className="settings-description">{t("No bots met yet. They are listed here as they turn up.")}</p>
           ) : (
             <>
               <div className="muted-list">
                 {hidden.map(pk => row(pk, (
                   <button type="button" className="btn btn-secondary btn-small" onClick={() => { allowBot(pk); NostrCore.refreshMutes(); reload(); }}>
-                    Let through
+                    {t("Let through")}
                   </button>
                 ), true))}
               </div>
@@ -189,7 +189,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
                   </button>
                 </div>
               )}
-              <p className="bot-option-hint">Tick the ones other clients should hide too. One signature for all of them.</p>
+              <p className="bot-option-hint">{t("Tick the ones other clients should hide too. One signature for all of them.")}</p>
               {note && <p className="settings-description">{note}</p>}
             </>
           )}
@@ -200,7 +200,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
               <div className="muted-list">
                 {letThrough.map(pk => row(pk, (
                   <button type="button" className="btn btn-secondary btn-small" onClick={() => { hideBotAgain(pk); NostrCore.refreshMutes(); reload(); }}>
-                    Hide again
+                    {t("Hide again")}
                   </button>
                 )))}
               </div>

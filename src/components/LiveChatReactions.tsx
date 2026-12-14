@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import EmojiPicker from './EmojiPicker';
 import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
+import { t } from '../i18n';
 
 export interface ReactionTally {
   emoji: string;
@@ -78,7 +79,7 @@ const LiveChatReactions: React.FC<LiveChatReactionsProps> = ({ tallies, canReact
             ref={picker.triggerRef}
             type="button"
             className="live-chat-react-btn"
-            title="React with an emoji"
+            title={t("React with an emoji")}
             onClick={() => {
               if (pickerOpen) {
                 setPickerOpen(false);

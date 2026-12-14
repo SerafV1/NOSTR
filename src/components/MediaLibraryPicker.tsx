@@ -3,6 +3,7 @@ import { BlossomClient, StoredBlob } from '../nostr/blossom';
 import { loadBlossomServers } from '../utils/blossomServers';
 import { CredentialManager } from '../nostr/crypto';
 import Thumbnail from './Thumbnail';
+import { t } from '../i18n';
 
 interface MediaLibraryPickerProps {
   /** Given the address of whatever was chosen */
@@ -40,14 +41,14 @@ const MediaLibraryPicker: React.FC<MediaLibraryPickerProps> = ({ onPick, onClose
 
   useEffect(() => {
     if (!pubkey) {
-      setError('Log in to see your own media');
+      setError(t('Log in to see your own media'));
       return;
     }
     let dropped = false;
     BlossomClient.list(pubkey)
       .then(({ blobs: found }) => { if (!dropped) setBlobs(found); })
       .catch(err => {
-        if (!dropped) setError(err instanceof Error ? err.message : 'Could not read your media servers');
+        if (!dropped) setError(err instanceof Error ? err.message : t('Could not read your media servers'));
       });
     return () => { dropped = true; };
   }, [pubkey]);
@@ -65,10 +66,10 @@ const MediaLibraryPicker: React.FC<MediaLibraryPickerProps> = ({ onPick, onClose
   return (
     <div className="media-library">
       <div className="media-library-head">
-        <span>Your media</span>
+        <span>{t("Your media")}</span>
         {servers.length > 1 && (
-          <select value={server} onChange={e => setServer(e.target.value)} title="Which server to show">
-            <option value="">All servers</option>
+          <select value={server} onChange={e => setServer(e.target.value)} title={t("Which server to show")}>
+            <option value="">{t("All servers")}</option>
             {servers.map(s => (
               <option key={s.url} value={s.url}>{s.url.replace(/^https?:\/\//, '')}</option>
             ))}
@@ -77,10 +78,10 @@ const MediaLibraryPicker: React.FC<MediaLibraryPickerProps> = ({ onPick, onClose
       </div>
 
       {error && <p className="media-library-note">{error}</p>}
-      {!error && !blobs && <p className="media-library-note">Reading your media servers…</p>}
+      {!error && !blobs && <p className="media-library-note">{t("Reading your media servers…")}</p>}
       {!error && blobs && shown.length === 0 && (
         <p className="media-library-note">
-          {picturesOnly ? 'No pictures here yet — any you upload will be.' : 'Nothing here yet — anything you upload will be.'}
+          {picturesOnly ? t('No pictures here yet — any you upload will be.') : t('Nothing here yet — anything you upload will be.')}
         </p>
       )}
 

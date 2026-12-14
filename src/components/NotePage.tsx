@@ -4,6 +4,7 @@ import { NostrCore, EventCache, EngagementTotals } from '../nostr/core';
 import EventCard from './EventCard';
 import { isQuoteOf, directParentId } from '../utils/threads';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 interface NotePageProps {
   noteId: string;
@@ -18,9 +19,9 @@ interface NotePageProps {
 type ReplyOrder = 'oldest' | 'newest' | 'top';
 
 const ORDERS: { id: ReplyOrder; label: string; title: string }[] = [
-  { id: 'oldest', label: 'Oldest', title: 'In the order they were written, which is how a conversation reads' },
-  { id: 'newest', label: 'Newest', title: 'The most recent answers first' },
-  { id: 'top', label: 'Top', title: 'Whatever drew the most — likes, reposts, answers and zaps together' }
+  { id: 'oldest', label: 'Oldest', title: t('In the order they were written, which is how a conversation reads') },
+  { id: 'newest', label: 'Newest', title: t('The most recent answers first') },
+  { id: 'top', label: 'Top', title: t('Whatever drew the most — likes, reposts, answers and zaps together') }
 ];
 
 /**
@@ -343,13 +344,13 @@ const NotePage: React.FC<NotePageProps> = ({ noteId, relaysConnected, onNavigate
 
         {(loading || (!relaysConnected && !note)) && (
           <div className="loading">
-            {!relaysConnected ? 'Connecting to relays...' : 'Loading note...'}
+            {!relaysConnected ? t('Connecting to relays...') : t('Loading note...')}
           </div>
         )}
 
         {!loading && !note && (
           <div className="empty-state">
-            <p>Note not found</p>
+            <p>{t("Note not found")}</p>
           </div>
         )}
 
@@ -386,11 +387,11 @@ const NotePage: React.FC<NotePageProps> = ({ noteId, relaysConnected, onNavigate
             {directReplies.length > 0 && (
               <>
                 <div className="thread-divider">
-                  <span>Replies</span>
+                  <span>{t("Replies")}</span>
                   {/* Only worth offering where there is something to
                       arrange — two answers are in whatever order they are */}
                   {directReplies.length > 1 && (
-                    <span className="reply-order" role="tablist" aria-label="Order of replies">
+                    <span className="reply-order" role="tablist" aria-label={t("Order of replies")}>
                       {ORDERS.map(choice => (
                         <button
                           key={choice.id}
@@ -404,7 +405,7 @@ const NotePage: React.FC<NotePageProps> = ({ noteId, relaysConnected, onNavigate
                           {choice.label}
                         </button>
                       ))}
-                      {ranking && <span className="reply-order-working">counting…</span>}
+                      {ranking && <span className="reply-order-working">{t("counting…")}</span>}
                     </span>
                   )}
                 </div>

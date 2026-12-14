@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NostrCore } from '../nostr/core';
+import { t } from '../i18n';
 
 interface WaitingForStreamProps {
   host: string;
@@ -35,11 +36,10 @@ const WaitingForStream: React.FC<WaitingForStreamProps> = ({ host, className }) 
     <div className={className}>
       <div className="stream-waiting">
         <p className="stream-waiting-line">
-          {name ? `${name} is not streaming right now.` : 'Nobody is streaming at this address right now.'}
+          {name ? `${name} is not streaming right now.` : t('Nobody is streaming at this address right now.')}
         </p>
         <p className="stream-waiting-note">
-          This link follows the broadcaster rather than one broadcast, so it fills itself
-          in when the next stream starts. Nothing to paste again.
+          {t("This link follows the broadcaster rather than one broadcast, so it fills itself in when the next stream starts. Nothing to paste again.")}
         </p>
       </div>
     </div>

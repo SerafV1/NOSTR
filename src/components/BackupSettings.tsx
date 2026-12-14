@@ -3,6 +3,7 @@ import { NostrCore, EventCache } from '../nostr/core';
 import { CredentialManager } from '../nostr/crypto';
 import { getRelayPool } from '../nostr/relay';
 import { UserProfile } from '../types';
+import { t } from '../i18n';
 
 type Part = 'profile' | 'follows' | 'muted' | 'relays';
 
@@ -112,7 +113,7 @@ const BackupSettings: React.FC = () => {
       console.error('Backup failed:', err);
       setStatus({
         ok: false,
-        text: err instanceof Error ? err.message : 'Could not read your lists to save them'
+        text: err instanceof Error ? err.message : t('Could not read your lists to save them')
       });
     } finally {
       setBusy(null);
@@ -137,12 +138,12 @@ const BackupSettings: React.FC = () => {
     try {
       const parsed = JSON.parse(await chosen.text()) as AccountBackup;
       if (parsed.kind !== 'account' || !parsed.pubkey) {
-        setStatus({ ok: false, text: 'That file is not a backup from here' });
+        setStatus({ ok: false, text: t('That file is not a backup from here') });
         return;
       }
       setFile(parsed);
     } catch {
-      setStatus({ ok: false, text: 'That file could not be read' });
+      setStatus({ ok: false, text: t('That file could not be read') });
     }
   };
 
@@ -151,21 +152,21 @@ const BackupSettings: React.FC = () => {
     // Each says both halves: what changed, and what was already the same.
     // "0 added" on its own reads like a failure when it is the opposite.
     if (part === 'profile') {
-      if (!data.profile) throw new Error('That file holds no profile');
+      if (!data.profile) throw new Error(t('That file holds no profile'));
       await NostrCore.publishProfile(data.profile);
       return 'profile restored';
     }
     if (part === 'follows') {
-      if (!data.follows?.length) throw new Error('That file holds no follows');
+      if (!data.follows?.length) throw new Error(t('That file holds no follows'));
       const added = await NostrCore.restoreFollows(data.follows);
       return `follows: ${added} added, ${data.follows.length - added} already followed`;
     }
     if (part === 'muted') {
-      if (!data.muted?.length) throw new Error('That file holds nobody muted');
+      if (!data.muted?.length) throw new Error(t('That file holds nobody muted'));
       const added = await NostrCore.restoreMutes(data.muted);
       return `muted: ${added} added, ${data.muted.length - added} already muted`;
     }
-    if (!data.relays?.length) throw new Error('That file holds no relays');
+    if (!data.relays?.length) throw new Error(t('That file holds no relays'));
     const pool = getRelayPool();
     const already = new Set(pool.getRelayConfigs().map(c => c.url.replace(/\/$/, '')));
     let added = 0;
@@ -191,7 +192,7 @@ const BackupSettings: React.FC = () => {
       setStatus({ ok: true, text: await restorePart(part, parsed) });
     } catch (err) {
       console.error('Import failed:', err);
-      setStatus({ ok: false, text: err instanceof Error ? err.message : 'That file could not be read' });
+      setStatus({ ok: false, text: err instanceof Error ? err.message : t('That file could not be read') });
     } finally {
       setBusy(null);
     }
@@ -214,14 +215,14 @@ const BackupSettings: React.FC = () => {
       setStatus(
         done.length
           ? { ok: true, text: `Restored — ${done.join(', ')}` }
-          : { ok: false, text: 'Nothing was ticked, so nothing was restored' }
+          : { ok: false, text: t('Nothing was ticked, so nothing was restored') }
       );
       setFile(null);
     } catch (err) {
       console.error('Restore failed:', err);
       setStatus({
         ok: false,
-        text: err instanceof Error ? err.message : 'Could not restore from that file'
+        text: err instanceof Error ? err.message : t('Could not restore from that file')
       });
     } finally {
       setBusy(null);
@@ -231,18 +232,17 @@ const BackupSettings: React.FC = () => {
   if (!pubkey) {
     return (
       <section className="settings-section">
-        <h2>Backup</h2>
-        <p className="settings-note">Log in to back up this account.</p>
+        <h2>{t("Backup")}</h2>
+        <p className="settings-note">{t("Log in to back up this account.")}</p>
       </section>
     );
   }
 
   return (
     <section className="settings-section">
-      <h2>Backup</h2>
+      <h2>{t("Backup")}</h2>
       <p className="settings-note">
-        Your profile, who you follow, who you have muted, and your relays — as a file you keep.
-        Your key is not in it: a backup that could post as you is a backup worth stealing.
+        {t("Your profile, who you follow, who you have muted, and your relays — as a file you keep. Your key is not in it: a backup that could post as you is a backup worth stealing.")}
       </p>
 
       {/* Each list on its own, for carrying one somewhere without the rest.
@@ -277,7 +277,7 @@ const BackupSettings: React.FC = () => {
 
       <div className="backup-rows backup-rows-all">
         <div className="backup-row">
-          <span className="backup-row-name">Everything</span>
+          <span className="backup-row-name">{t("Everything")}</span>
           <button
             className="btn btn-secondary btn-small"
             onClick={() => saveParts(['profile', 'follows', 'muted', 'relays'], 'account')}
@@ -349,8 +349,7 @@ const BackupSettings: React.FC = () => {
           </label>
 
           <p className="settings-note">
-            Follows, muted and relays are added to what you have now — nothing is removed.
-            The profile is written over the one on your relays.
+            {t("Follows, muted and relays are added to what you have now — nothing is removed. The profile is written over the one on your relays.")}
           </p>
 
           <div className="relay-actions">

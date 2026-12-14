@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import LiveVideoPlayer from './LiveVideoPlayer';
 import MediaEmbed from './MediaEmbed';
 import { streamEmbed } from '../utils/streamEmbed';
+import { t } from '../i18n';
 
 interface StreamSurfaceProps {
   src: string;
@@ -54,7 +55,7 @@ const StreamSurface: React.FC<StreamSurfaceProps> = ({
     <div className={`stream-embed ${className}`}>
       <MediaEmbed embed={embed} className="stream-embed-frame" />
       <div className="stream-embed-marks">
-        <span className="stream-embed-live">LIVE</span>
+        <span className="stream-embed-live">{t("LIVE")}</span>
         {/* Another service's player cannot be reached into from here, so
             this is the only way to offer the sound on one of those */}
         {onWantSound && !sound && (
@@ -62,7 +63,7 @@ const StreamSurface: React.FC<StreamSurfaceProps> = ({
             type="button"
             className="stream-embed-minimize"
             onClick={onWantSound}
-            title="Listen to this one"
+            title={t("Listen to this one")}
           >
             🔈
           </button>
@@ -72,7 +73,7 @@ const StreamSurface: React.FC<StreamSurfaceProps> = ({
             type="button"
             className="stream-embed-minimize"
             onClick={onMinimize}
-            title={minimized ? 'Back to full size' : 'Send it to the corner'}
+            title={minimized ? t('Back to full size') : t('Send it to the corner')}
           >
             {minimized ? '⤢' : '⤡'}
           </button>

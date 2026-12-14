@@ -20,6 +20,7 @@ import { paymentTargets, shortAddress } from '../utils/paymentTargets';
 import Pic from './Pic';
 import UploadedMedia from './UploadedMedia';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 interface MediaThumbnail {
   noteId: string;
@@ -609,7 +610,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
     } catch (error) {
       setIsFollowing(was);
       console.error('Failed to update follow list:', error);
-      alert(error instanceof Error ? error.message : 'Failed to update follow list');
+      alert(error instanceof Error ? error.message : t('Failed to update follow list'));
     } finally {
       setFollowLoading(false);
     }
@@ -628,7 +629,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
       }
     } catch (error) {
       console.error('Failed to update block list:', error);
-      alert(error instanceof Error ? error.message : 'Failed to update block list');
+      alert(error instanceof Error ? error.message : t('Failed to update block list'));
     } finally {
       setBlockLoading(false);
     }
@@ -647,7 +648,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
   }
 
   if (!profile) {
-    return <div className="profile-page"><div className="error">Profile not found</div></div>;
+    return <div className="profile-page"><div className="error">{t("Profile not found")}</div></div>;
   }
 
   // A kind-1 note referencing another event is a reply
@@ -713,7 +714,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   className="btn btn-primary btn-small"
                   onClick={() => setEditing(!editing)}
                 >
-                  {editing ? 'Cancel' : 'Edit Profile'}
+                  {editing ? t('Cancel') : t('Edit Profile')}
                 </button>
               )}
               {!isOwnProfile && (
@@ -727,7 +728,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                       {/* What it will be, not a row of dots: the answer is
                           already known, the publishing behind it is not
                           something the reader has to watch */}
-                      {isFollowing ? 'Unfollow' : 'Follow'}
+                      {isFollowing ? t('Unfollow') : t('Follow')}
                     </button>
                   )}
                   <button
@@ -735,7 +736,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     onClick={handleBlockToggle}
                     disabled={blockLoading}
                   >
-                    {blockLoading ? '...' : isBlocked ? 'Unmute' : 'Mute'}
+                    {blockLoading ? '...' : isBlocked ? t('Unmute') : t('Mute')}
                   </button>
                   {profile.lud16 && (
                     <ZapButton
@@ -777,7 +778,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   type="button"
                   className="copy-npub-btn"
                   onClick={handleCopyNpub}
-                  title="Copy npub"
+                  title={t("Copy npub")}
                 >
                   {npubCopied ? <CheckIcon /> : <CopyIcon />}
                 </button>
@@ -869,14 +870,14 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   <span
                     className="stat-value"
                     title={noteTotal !== null
-                      ? 'The most any relay reports — relays count only their own shelf'
-                      : 'How much has been read so far; no relay would say the total'}
+                      ? t('The most any relay reports — relays count only their own shelf')
+                      : t('How much has been read so far; no relay would say the total')}
                   >
                     {noteTotal !== null
                       ? noteTotal.toLocaleString()
                       : `${notes.length}${reachedEnd ? '' : '+'}`}
                   </span>
-                  <span className="stat-label">Notes</span>
+                  <span className="stat-label">{t("Notes")}</span>
                 </div>
                 {followingList !== null && (
                   <button
@@ -885,7 +886,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                     onClick={() => setContentTab('following')}
                   >
                     <span className="stat-value">{followingList.length.toLocaleString()}</span>
-                    <span className="stat-label">Following</span>
+                    <span className="stat-label">{t("Following")}</span>
                   </button>
                 )}
                 {followersCount !== null && (
@@ -896,11 +897,11 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   >
                     <span
                       className="stat-value"
-                      title="The most any relay reports — relays count only their own shelf"
+                      title={t("The most any relay reports — relays count only their own shelf")}
                     >
                       {followersCount.toLocaleString()}
                     </span>
-                    <span className="stat-label">Followers</span>
+                    <span className="stat-label">{t("Followers")}</span>
                   </button>
                 )}
               </div>
@@ -1038,19 +1039,19 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
             {(contentTab === 'posts' || contentTab === 'replies') && timelineItems.length > 0 && (
               <div className="feed-end" ref={bottomRef}>
                 {loadingOlder
-                  ? 'Loading older posts…'
+                  ? t('Loading older posts…')
                   : reachedEnd
-                    ? 'That is as far back as the relays go'
+                    ? t('That is as far back as the relays go')
                     : ''}
               </div>
             )}
 
             {contentTab === 'articles' && (
               !articlesLoaded ? (
-                <div className="loading">Looking for articles…</div>
+                <div className="loading">{t("Looking for articles…")}</div>
               ) : articles.length === 0 ? (
                 <div className="empty-state">
-                  <p>No long-form articles</p>
+                  <p>{t("No long-form articles")}</p>
                 </div>
               ) : (
                 <div className="events-list">
@@ -1075,7 +1076,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
             {contentTab === 'media' && (
               mediaThumbnails.length === 0 ? (
                 <div className="empty-state">
-                  <p>No media posts yet</p>
+                  <p>{t("No media posts yet")}</p>
                 </div>
               ) : (
                 <div className="media-grid">
@@ -1105,7 +1106,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
             {contentTab === 'bookmarks' && (
               bookmarks.length === 0 ? (
                 <div className="empty-state">
-                  <p>{bookmarksLoaded ? 'Nothing bookmarked yet' : 'Loading bookmarks...'}</p>
+                  <p>{bookmarksLoaded ? t('Nothing bookmarked yet') : t('Loading bookmarks...')}</p>
                 </div>
               ) : (
                 <div className="events-list">
@@ -1127,7 +1128,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
             {contentTab === 'zaps' && (
               zapActivity.length === 0 ? (
                 <div className="empty-state">
-                  <p>{zapActivityLoaded ? 'No zap activity yet' : 'Loading zaps...'}</p>
+                  <p>{zapActivityLoaded ? t('No zap activity yet') : t('Loading zaps...')}</p>
                 </div>
               ) : (
                 <div className="sent-zaps-list">
@@ -1194,8 +1195,8 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   <div className="empty-state">
                     <p>
                       {contentTab === 'following'
-                        ? 'Not following anyone yet'
-                        : 'No followers found'}
+                        ? t('Not following anyone yet')
+                        : t('No followers found')}
                     </p>
                   </div>
                 );

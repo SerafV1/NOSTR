@@ -9,6 +9,7 @@ import {
   spentToday,
   walletBalanceSats
 } from '../nostr/nwc';
+import { t } from '../i18n';
 
 /**
  * Connecting a lightning wallet over NIP-47, so a zap is paid from here
@@ -55,7 +56,7 @@ const WalletSettings: React.FC = () => {
       // business sitting in a form somebody may screenshot
       setUri('');
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not connect that wallet');
+      setError(failure instanceof Error ? failure.message : t('Could not connect that wallet'));
     } finally {
       setBusy(false);
     }
@@ -82,11 +83,9 @@ const WalletSettings: React.FC = () => {
 
   return (
     <section className="settings-section">
-      <h2>Wallet</h2>
+      <h2>{t("Wallet")}</h2>
       <p className="settings-hint">
-        Connect a lightning wallet with Nostr Wallet Connect (NIP-47) and zaps are paid
-        straight from here — no invoice to copy, no extension needed. Alby Hub, Coinos,
-        Primal, Mutiny, LNbits and others all hand out a connection string.
+        {t("Connect a lightning wallet with Nostr Wallet Connect (NIP-47) and zaps are paid straight from here — no invoice to copy, no extension needed. Alby Hub, Coinos, Primal, Mutiny, LNbits and others all hand out a connection string.")}
       </p>
 
       {!held ? (
@@ -96,14 +95,14 @@ const WalletSettings: React.FC = () => {
               <input
                 type="password"
                 className="relay-input"
-                placeholder="nostr+walletconnect://…"
+                placeholder={t("nostr+walletconnect://…")}
                 value={uri}
                 onChange={(e) => setUri(e.target.value)}
                 autoComplete="off"
                 spellCheck={false}
               />
               <button type="submit" className="add-relay-btn" disabled={busy || !uri.trim()}>
-                {busy ? 'Connecting…' : 'Connect'}
+                {busy ? t('Connecting…') : t('Connect')}
               </button>
             </div>
           </form>
@@ -111,7 +110,7 @@ const WalletSettings: React.FC = () => {
           {error && <div className="error-message">{error}</div>}
 
           <div className="wallet-warning">
-            <strong>Before you paste one.</strong> That string lets this browser spend from
+            <strong>{t("Before you paste one.")}</strong> That string lets this browser spend from
             the wallet. Make it in your wallet with a budget on it — a few thousand sats a
             week is plenty for zapping — and never paste one that isn't yours or that
             somebody sent you. Anyone who gets it, including anything that manages to run
@@ -123,17 +122,17 @@ const WalletSettings: React.FC = () => {
         <>
           <div className="relay-stats">
             <div className="relay-stat">
-              <span className="relay-stat-label">Balance</span>
+              <span className="relay-stat-label">{t("Balance")}</span>
               <span className="relay-stat-value">
                 {balance === null ? '—' : `${balance.toLocaleString()} sats`}
               </span>
             </div>
             <div className="relay-stat">
-              <span className="relay-stat-label">Spent today</span>
+              <span className="relay-stat-label">{t("Spent today")}</span>
               <span className="relay-stat-value">{spent.toLocaleString()}</span>
             </div>
             <div className="relay-stat">
-              <span className="relay-stat-label">Left today</span>
+              <span className="relay-stat-label">{t("Left today")}</span>
               <span className="relay-stat-value">
                 {Math.max(0, held.perDay - spent).toLocaleString()}
               </span>
@@ -154,34 +153,32 @@ const WalletSettings: React.FC = () => {
           </div>
 
           <div className="wallet-limits">
-            <h3>What this browser may spend</h3>
+            <h3>{t("What this browser may spend")}</h3>
             <p className="settings-hint">
-              Checked here before the wallet is asked for anything, so a mistake — or a page
-              that has been tampered with — runs into a wall that is not the whole balance.
-              The budget you set in the wallet itself is still the one that counts.
+              {t("Checked here before the wallet is asked for anything, so a mistake — or a page that has been tampered with — runs into a wall that is not the whole balance. The budget you set in the wallet itself is still the one that counts.")}
             </p>
             <label className="wallet-limit">
-              <span>Most per zap</span>
+              <span>{t("Most per zap")}</span>
               <input
                 type="number"
                 min={1}
                 value={perPayment}
                 onChange={(e) => setPerPayment(e.target.value)}
               />
-              <span className="wallet-limit-unit">sats</span>
+              <span className="wallet-limit-unit">{t("sats")}</span>
             </label>
             <label className="wallet-limit">
-              <span>Most per day</span>
+              <span>{t("Most per day")}</span>
               <input
                 type="number"
                 min={1}
                 value={perDay}
                 onChange={(e) => setPerDay(e.target.value)}
               />
-              <span className="wallet-limit-unit">sats</span>
+              <span className="wallet-limit-unit">{t("sats")}</span>
             </label>
             <button type="button" className="add-relay-btn" onClick={saveLimits}>
-              {savedLimits ? '✓ Saved' : 'Save limits'}
+              {savedLimits ? '✓ Saved' : t('Save limits')}
             </button>
           </div>
         </>

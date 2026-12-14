@@ -19,6 +19,7 @@ import { PAYMENT_TARGETS_KIND, PAYTO_TAG, paytoTags } from '../utils/paymentTarg
 import { quoteRefRegex } from '../utils/media';
 import { customEmojiMap } from '../utils/customEmoji';
 import { showToast, updateToast, dismissToast, takeExtensionDecline } from '../utils/toast';
+import { t } from '../i18n';
 
 /**
  * Core NOSTR protocol operations
@@ -1155,7 +1156,7 @@ export class NostrCore {
   static async blockUser(targetPubkey: string): Promise<boolean> {
     const name = this.nameFor(targetPubkey);
     return this.announced(() => this.blockUserQuietly(targetPubkey), {
-      pending: `Muting ${name}…`, done: `Muted ${name}`, failed: `Could not mute ${name}`
+      pending: t('Muting {name}…', { name }), done: t('Muted {name}', { name }), failed: t('Could not mute {name}', { name })
     });
   }
 
@@ -1179,7 +1180,7 @@ export class NostrCore {
   static async unblockUser(targetPubkey: string): Promise<boolean> {
     const name = this.nameFor(targetPubkey);
     return this.announced(() => this.unblockUserQuietly(targetPubkey), {
-      pending: `Unmuting ${name}…`, done: `Unmuted ${name}`, failed: `Could not unmute ${name}`
+      pending: t('Unmuting {name}…', { name }), done: t('Unmuted {name}', { name }), failed: t('Could not unmute {name}', { name })
     });
   }
 
@@ -1288,7 +1289,7 @@ export class NostrCore {
   ): Promise<boolean> {
     const name = this.nameFor(targetPubkey);
     return this.announced(() => this.followUserQuietly(targetPubkey, options), {
-      pending: `Following ${name}…`, done: `Following ${name}`, failed: `Could not follow ${name}`
+      pending: t('Following {name}…', { name }), done: t('Following {name}', { name }), failed: t('Could not follow {name}', { name })
     }, [this.NO_EXISTING_CONTACT_LIST]);
   }
 
@@ -1320,7 +1321,7 @@ export class NostrCore {
   static async unfollowUser(targetPubkey: string): Promise<boolean> {
     const name = this.nameFor(targetPubkey);
     return this.announced(() => this.unfollowUserQuietly(targetPubkey), {
-      pending: `Unfollowing ${name}…`, done: `Unfollowed ${name}`, failed: `Could not unfollow ${name}`
+      pending: t('Unfollowing {name}…', { name }), done: t('Unfollowed {name}', { name }), failed: t('Could not unfollow {name}', { name })
     });
   }
 

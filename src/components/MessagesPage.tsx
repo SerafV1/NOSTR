@@ -14,6 +14,7 @@ import EmojiText from './EmojiText';
 import Pic from './Pic';
 import ProfileHoverCard from './ProfileHoverCard';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 interface MessagesPageProps {
   pubkey: string;
@@ -221,7 +222,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
       ]);
     } catch (error) {
       console.error('Failed to send message:', error);
-      alert(error instanceof Error ? error.message : 'Failed to send message');
+      alert(error instanceof Error ? error.message : t('Failed to send message'));
     } finally {
       setSending(false);
       // Pressing Send puts the focus on the button, which is then disabled
@@ -284,7 +285,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
         <div className="thread-messages">
           {thread.length === 0 && (
             <div className="empty-state">
-              <p>{alone ? 'No messages yet — say hello 👋' : 'Nothing said yet. The group starts with the first message.'}</p>
+              <p>{alone ? t('No messages yet — say hello 👋') : t('Nothing said yet. The group starts with the first message.')}</p>
             </div>
           )}
           {thread.map(message => (
@@ -330,7 +331,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
           <textarea
             ref={draftRef}
             className="thread-compose-input"
-            placeholder={alone ? 'Write a private message...' : 'Write to the group...'}
+            placeholder={alone ? t('Write a private message...') : t('Write to the group...')}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -339,7 +340,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
             rows={2}
           />
           <button type="submit" className="btn btn-primary" disabled={!draft.trim() || sending}>
-            {sending ? 'Sending...' : 'Send'}
+            {sending ? t('Sending...') : t('Send')}
           </button>
         </form>
       </div>
@@ -349,7 +350,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
   return (
     <div className="messages-page">
       <div className="notifications-header">
-        <h2>Messages</h2>
+        <h2>{t("Messages")}</h2>
         {/* An inbox left to pile up can only be put out by opening each room
             in turn, which nobody wants to do to clear a badge */}
         {unreadCount > 0 && (
@@ -361,18 +362,18 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
               setReadTick(n => n + 1);
               onMarkRead?.();
             }}
-            title="Mark every conversation as read"
+            title={t("Mark every conversation as read")}
           >
-            Mark all as read
+            {t("Mark all as read")}
           </button>
         )}
       </div>
 
-      {loading && <div className="loading">Loading messages...</div>}
+      {loading && <div className="loading">{t("Loading messages...")}</div>}
 
       {!loading && conversations.length === 0 && (
         <div className="empty-state">
-          <p>No private messages yet — visit a profile and tap Message to start one</p>
+          <p>{t("No private messages yet — visit a profile and tap Message to start one")}</p>
         </div>
       )}
 
@@ -427,7 +428,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
                 </div>
                 <div className="notification-preview">
                   {conversation.lastMessage.isOwn
-                    ? 'You: '
+                    ? t('You: ')
                     : (alone ? '' : `${nameFor(conversation.lastMessage.senderPubkey)}: `)}
                   {previewOf(conversation.lastMessage.content)}
                 </div>

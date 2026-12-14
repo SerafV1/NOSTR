@@ -20,6 +20,7 @@ import { ZapIcon, PopOutIcon, ShareIcon } from './Icons';
 import ComposeModal from './ComposeModal';
 import Pic from './Pic';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t, tn } from '../i18n';
 
 interface LiveStreamPageProps {
   kind: number;
@@ -297,7 +298,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
   if (notFound || !stream) {
     return (
       <div className="live-stream-page">
-        <div className="error">Stream not found</div>
+        <div className="error">{t("Stream not found")}</div>
       </div>
     );
   }
@@ -357,7 +358,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
     <div className="live-stream-page">
       {sharing && (
         <ComposeModal
-          title="Share this stream"
+          title={t("Share this stream")}
           initialContent={shareText}
           onClose={() => setSharing(false)}
           onPublished={() => setSharing(false)}
@@ -385,11 +386,11 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                     onPointerUp={endDrag}
                     onPointerCancel={endDrag}
                   >
-                    <span className="live-stream-mini-grip" title="Drag to move">⠿</span>
+                    <span className="live-stream-mini-grip" title={t("Drag to move")}>⠿</span>
                     <button
                       type="button"
                       onClick={() => setMinimized(false)}
-                      title="Back to full size"
+                      title={t("Back to full size")}
                       onPointerDown={(e) => e.stopPropagation()}
                     >
                       ↑
@@ -415,7 +416,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
             <div className="live-stream-details-header">
               <h1>{stream.title}</h1>
               {stream.status === 'live' && (
-                <span className="live-stream-badge">LIVE</span>
+                <span className="live-stream-badge">{t("LIVE")}</span>
               )}
             </div>
 
@@ -460,7 +461,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                 <button
                   type="button"
                   className="btn btn-secondary btn-small btn-with-icon"
-                  title="Watch this stream beside another one"
+                  title={t("Watch this stream beside another one")}
                   onClick={async () => {
                     const opening = !pairing;
                     setPairing(opening);
@@ -484,9 +485,9 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
 
                 {pairing && (
                   <div className="live-stream-pair-list">
-                    {others === null && <div className="live-stream-pair-empty">Looking…</div>}
+                    {others === null && <div className="live-stream-pair-empty">{t("Looking…")}</div>}
                     {others?.length === 0 && (
-                      <div className="live-stream-pair-empty">Nobody else is live right now</div>
+                      <div className="live-stream-pair-empty">{t("Nobody else is live right now")}</div>
                     )}
                     {others?.map(other => (
                       <button
@@ -522,7 +523,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                 type="button"
                 className="btn btn-secondary btn-small btn-with-icon"
                 onClick={() => setSharing(true)}
-                title="Post this stream to nostr"
+                title={t("Post this stream to nostr")}
               >
                 <ShareIcon /> Share
               </button>
@@ -540,13 +541,13 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                   className="live-stream-viewers-count"
                   title={
                     serverCount !== null && serverCount >= counted
-                      ? 'Counted by the stream server itself — only you, as the broadcaster, can see this number'
+                      ? t('Counted by the stream server itself — only you, as the broadcaster, can see this number')
                       : present.length > (published ?? 0)
-                      ? 'How many people have spoken in the chat lately — more than the broadcaster\'s own software is publishing'
+                      ? t('How many people have spoken in the chat lately — more than the broadcaster\'s own software is publishing')
                       : `The number the broadcaster's own software publishes — nostr has no other source for it. Last published ${sinceWhen(stream.publishedAt)}.`
                   }
                 >
-                  👁 {counted} {counted === 1 ? 'viewer' : 'viewers'}
+                  👁 {tn('{count} viewer', '{count} viewers', counted)}
                 </span>
 
                 {/* What it reached, which the count itself does not keep: the
@@ -555,7 +556,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                 {peak > counted && (
                   <span
                     className="live-stream-viewers-peak"
-                    title="The most this stream has been seen to have while this page was open"
+                    title={t("The most this stream has been seen to have while this page was open")}
                   >
                     {peak} at its busiest
                   </span>
@@ -567,7 +568,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                     belongs to a number, and applied to these it left the row
                     empty under a chat plainly full of people. */}
                 {inChat.length > 0 && (
-                  <div className="live-stream-faces" title="In this chat">
+                  <div className="live-stream-faces" title={t("In this chat")}>
                     {inChat.slice(0, VISIBLE_FACES).map(person => (
                       <button
                         key={person.pubkey}
@@ -599,7 +600,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                 <button
                   type="button"
                   className="live-stream-copy-link"
-                  title="Open the viewer count on its own, to set up as an OBS browser source"
+                  title={t("Open the viewer count on its own, to set up as an OBS browser source")}
                   onClick={() => window.open(
                     `${window.location.origin}/live/${widgetParam}/viewers`,
                     `viewers-${naddrParam}`,
@@ -607,7 +608,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                   )}
                 >
                   <PopOutIcon />
-                  Viewers link
+                  {t("Viewers link")}
                 </button>
               </div>
             )}
@@ -674,7 +675,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
             <button
               type="button"
               className="live-zappers-show"
-              title="Show the top zappers"
+              title={t("Show the top zappers")}
               onClick={() => hideZappers(false)}
             >
               ⚡
@@ -686,7 +687,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
             limit={topZappers}
             onNavigateToProfile={onNavigateToProfile}
             headerAction={(<>
-              <label className="live-zappers-count-label" title="How many zappers to list">
+              <label className="live-zappers-count-label" title={t("How many zappers to list")}>
                 <select
                   className="live-zappers-count"
                   value={topZappers}
@@ -705,7 +706,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
               <button
                 type="button"
                 className="live-chat-obs-btn"
-                title="Open the zappers on their own, to set up as an OBS browser source"
+                title={t("Open the zappers on their own, to set up as an OBS browser source")}
                 onClick={() => window.open(
                   `${window.location.origin}/live/${widgetParam}/zappers`,
                   `zappers-${naddrParam}`,
@@ -718,7 +719,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
               <button
                 type="button"
                 className="live-chat-obs-btn"
-                title="Hide the top zappers and give the room to the video"
+                title={t("Hide the top zappers and give the room to the video")}
                 onClick={() => hideZappers(true)}
               >
                 ✕
@@ -730,7 +731,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
             type="button"
             className="live-chat-close"
             onClick={() => setChatOpen(false)}
-            aria-label="Close chat"
+            aria-label={t("Close chat")}
           >
             ✕
           </button>
@@ -742,7 +743,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
           className="live-chat-fab"
           onClick={() => setChatOpen(open => !open)}
         >
-          💬 {chatOpen ? 'Hide chat' : 'Chat'}
+          💬 {chatOpen ? t('Hide chat') : t('Chat')}
         </button>
       </div>
     </div>

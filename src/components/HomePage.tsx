@@ -14,6 +14,7 @@ import Pic from './Pic';
 import FollowSuggestions from './FollowSuggestions';
 import { isReplyEvent } from '../utils/threads';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t, tn } from '../i18n';
 
 interface HomePageProps {
   relaysConnected: boolean;
@@ -52,7 +53,7 @@ const readCachedLiveStreams = (): { info: LiveStreamInfo; followedPubkey: string
 };
 
 const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfile, onNavigateToNote, onNavigateToTopic }) => {
-  usePageMeta({ title: 'Home' });
+  usePageMeta({ title: t('Home') });
   const [events, setEvents] = useState<NostrEventSigned[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedType, setFeedType] = useState<FeedType>('home');
@@ -949,17 +950,17 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
   };
 
   const currentFeedLabel = feedType === 'global'
-    ? 'Global Feed'
+    ? t('Global Feed')
     : feedType === 'topic'
       ? `#${activeTopic}`
-      : 'Home Feed';
+      : t('Home Feed');
 
   return (
     <div className="home-page">
       <div className="home-container">
         <aside className="home-sidebar">
           <div className="sidebar-card">
-            <h3>Feed</h3>
+            <h3>{t("Feed")}</h3>
             <div className="feed-dropdown-wrapper" ref={feedDropdownRef}>
               <button
                 type="button"
@@ -977,14 +978,14 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                     className={`feed-dropdown-item ${feedType === 'home' ? 'active' : ''}`}
                     onClick={() => selectFeed('home')}
                   >
-                    Home Feed
+                    {t("Home Feed")}
                   </button>
                   <button
                     type="button"
                     className={`feed-dropdown-item ${feedType === 'global' ? 'active' : ''}`}
                     onClick={() => selectFeed('global')}
                   >
-                    Global Feed
+                    {t("Global Feed")}
                   </button>
 
                   {customFeeds.length > 0 && <div className="feed-dropdown-divider" />}
@@ -1004,7 +1005,7 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                         type="button"
                         className="feed-dropdown-remove"
                         onClick={(e) => handleRemoveFeed(tag, e)}
-                        title="Remove feed"
+                        title={t("Remove feed")}
                       >
                         ✕
                       </button>
@@ -1017,7 +1018,7 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                       <input
                         autoFocus
                         type="text"
-                        placeholder="hashtag"
+                        placeholder={t("hashtag")}
                         value={newFeedHashtag}
                         onChange={(e) => setNewFeedHashtag(e.target.value)}
                       />
@@ -1048,10 +1049,10 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
           <div className="feed-header">
             <h2>
               {feedType === 'global'
-                ? 'Global Feed'
+                ? t('Global Feed')
                 : feedType === 'topic'
                   ? `#${activeTopic}`
-                  : 'Home Feed'}
+                  : t('Home Feed')}
             </h2>
           </div>
 
@@ -1081,13 +1082,13 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
 
           {waitingCount > 0 && (
             <button className="new-posts-btn" onClick={showPendingPosts}>
-              ↑ Show {waitingCount} new {waitingCount === 1 ? 'post' : 'posts'}
+              ↑ {tn('Show {count} new post', 'Show {count} new posts', waitingCount)}
             </button>
           )}
 
           {loading && (
             <div className="loading">
-              {!relaysConnected ? 'Connecting to relays...' : 'Loading feed...'}
+              {!relaysConnected ? t('Connecting to relays...') : t('Loading feed...')}
             </div>
           )}
 
@@ -1095,12 +1096,12 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
             <div className="empty-state">
               <p>
                 {contentTab === 'replies'
-                  ? 'No replies in this feed'
+                  ? t('No replies in this feed')
                   : feedType === 'global'
-                    ? 'No public notes found'
+                    ? t('No public notes found')
                     : feedType === 'topic'
-                      ? `No posts found for #${activeTopic}`
-                      : 'No notes from accounts you follow'}
+                      ? t('No posts found for #{topic}', { topic: activeTopic || '' })
+                      : t('No notes from accounts you follow')}
               </p>
             </div>
           )}
@@ -1162,9 +1163,9 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
           {timelineItems.length > 0 && (
             <div className="feed-end" ref={bottomRef}>
               {loadingOlder
-                ? 'Loading older posts…'
+                ? t('Loading older posts…')
                 : reachedEnd
-                  ? 'That is as far back as the relays go'
+                  ? t('That is as far back as the relays go')
                   : ''}
             </div>
           )}
@@ -1172,9 +1173,9 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
 
         <aside className="home-sidebar-right">
           <div className="sidebar-card">
-            <h3>Live Now</h3>
+            <h3>{t("Live Now")}</h3>
             {liveStreams.length === 0 ? (
-              <p className="live-sidebar-empty">No one you follow is live right now.</p>
+              <p className="live-sidebar-empty">{t("No one you follow is live right now.")}</p>
             ) : (
               <div className="live-banner">
                 {liveStreams.map(({ info, followedPubkey }) => {
@@ -1192,7 +1193,7 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                       className="live-banner-item"
                       onClick={() => navigate(`/live/${naddr}`)}
                     >
-                      <span className="live-banner-badge">LIVE</span>
+                      <span className="live-banner-badge">{t("LIVE")}</span>
                       {profile?.picture && <Pic src={profile.picture} className="live-banner-avatar" width={28} height={28} />}
                       <span className="live-banner-text">
                         <strong><EmojiText text={name} emojis={profile?.emojis} /></strong> {isGuest ? 'is a guest on' : 'is live now —'} {info.title}

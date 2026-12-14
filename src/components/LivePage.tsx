@@ -9,6 +9,7 @@ import { formatAddress } from '../utils/helpers';
 import Pic from './Pic';
 import { LIVE_CATEGORIES, ALL_LIVE, inCategory, isLiveCategory } from '../utils/liveCategories';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 // Public list, identical for everyone, so it isn't keyed per account
 const LIVE_CACHE_KEY = 'live_now';
@@ -21,7 +22,7 @@ const addressOf = (event: NostrEventSigned): string =>
   `${event.pubkey}:${event.tags.find(t => t[0] === 'd')?.[1] || ''}`;
 
 const LivePage: React.FC<LivePageProps> = ({ relaysConnected }) => {
-  usePageMeta({ title: 'Live now', description: 'Every nostr stream that is live right now — watch it with its chat and zap the host, no account needed.' });
+  usePageMeta({ title: t('Live now'), description: t('Every nostr stream that is live right now — watch it with its chat and zap the host, no account needed.') });
   // The events themselves rather than what was parsed out of them: a stream
   // announces itself over and over as it runs, and each announcement replaces
   // the last — which can only be judged by comparing the two.
@@ -177,13 +178,13 @@ const LivePage: React.FC<LivePageProps> = ({ relaysConnected }) => {
   return (
     <div className="live-page">
       <div className="live-page-container">
-        <h1>Live Now</h1>
+        <h1>{t("Live Now")}</h1>
 
         {/* What a stream is about is a hashtag on it, written by whoever
             started it — so a tab holds whoever said the word, and plenty of
-            broadcasts say nothing at all and live only under "All live". */}
-        <div className="live-category-tabs" role="tablist" aria-label="Stream categories">
-          {[{ id: ALL_LIVE, label: 'All live' }, ...LIVE_CATEGORIES].map(tab => {
+            broadcasts say nothing at all and live only under t("All live"). */}
+        <div className="live-category-tabs" role="tablist" aria-label={t("Stream categories")}>
+          {[{ id: ALL_LIVE, label: t('All live') }, ...LIVE_CATEGORIES].map(tab => {
             const held = counts.get(tab.id) ?? 0;
             return (
               <button
@@ -201,14 +202,14 @@ const LivePage: React.FC<LivePageProps> = ({ relaysConnected }) => {
           })}
         </div>
 
-        {loading && <div className="loading">Loading live streams...</div>}
+        {loading && <div className="loading">{t("Loading live streams...")}</div>}
 
         {!loading && shown.length === 0 && (
           <div className="empty-state">
             <p>
               {streams.length === 0
-                ? 'No one is live right now.'
-                : 'Nobody is live under this one — the rest are under All live.'}
+                ? t('No one is live right now.')
+                : t('Nobody is live under this one — the rest are under All live.')}
             </p>
           </div>
         )}
@@ -243,7 +244,7 @@ const LivePage: React.FC<LivePageProps> = ({ relaysConnected }) => {
                     fallbackClassName="live-stream-thumb-placeholder"
                     width={420}
                   />
-                  <span className="live-stream-badge">LIVE</span>
+                  <span className="live-stream-badge">{t("LIVE")}</span>
                   {stream.currentParticipants !== undefined && (
                     <span className="live-stream-viewers">👁 {stream.currentParticipants}</span>
                   )}

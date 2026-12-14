@@ -3,6 +3,7 @@ import { NostrEventSigned } from '../types';
 import { NostrCore } from '../nostr/core';
 import EventCard from './EventCard';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { t } from '../i18n';
 
 interface ArticlePageProps {
   kind: number;
@@ -61,13 +62,12 @@ const ArticlePage: React.FC<ArticlePageProps> = ({
 
   return (
     <div className="article-page">
-      {state === 'loading' && <div className="loading">Fetching the article…</div>}
+      {state === 'loading' && <div className="loading">{t("Fetching the article…")}</div>}
       {state === 'missing' && (
         <div className="empty-state">
-          <p>No relay here has this article.</p>
+          <p>{t("No relay here has this article.")}</p>
           <p className="settings-hint">
-            It may live on relays this client does not read — adding the author's
-            relay in Settings is what usually finds one.
+            {t("It may live on relays this client does not read — adding the author's relay in Settings is what usually finds one.")}
           </p>
         </div>
       )}

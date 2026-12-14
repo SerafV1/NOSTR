@@ -5,6 +5,7 @@ import {
   PlayIcon, PauseIcon, VolumeIcon, MutedIcon, GearIcon,
   FullscreenIcon, ExitFullscreenIcon, PipIcon
 } from './Icons';
+import { t } from '../i18n';
 
 interface QualityLevel {
   /** Index into hls.js's own level list */
@@ -111,7 +112,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
     if (!isPlaylist) {
       const onNativeError = () => {
         setBuffering(false);
-        setError('This stream could not be played — the file may be gone, or in a format this browser cannot play');
+        setError(t('This stream could not be played — the file may be gone, or in a format this browser cannot play'));
       };
       video.addEventListener('error', onNativeError);
       video.src = src;
@@ -249,7 +250,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
               remountsRef.current += 1;
               setReinitKey(k => k + 1);
             } else {
-              setError('Stream unavailable — the broadcaster may not be live right now');
+              setError(t('Stream unavailable — the broadcaster may not be live right now'));
             }
             break;
           case Hls.ErrorTypes.MEDIA_ERROR:
@@ -261,11 +262,11 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
               remountsRef.current += 1;
               setReinitKey(k => k + 1);
             } else {
-              setError('Playback error — the stream will be picked up again if it comes back');
+              setError(t('Playback error — the stream will be picked up again if it comes back'));
             }
             break;
           default:
-            setError('Stream unavailable — the broadcaster may not be live right now');
+            setError(t('Stream unavailable — the broadcaster may not be live right now'));
         }
       });
     });
@@ -468,8 +469,8 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
 
       {buffering && (
         <div className="live-video-buffering">
-          Connecting to stream…
-          {slow && <span className="live-video-buffering-hint"> This is taking a while — the broadcaster may not actually be live.</span>}
+          {t("Connecting to stream…")}{' '}
+          {slow && <span className="live-video-buffering-hint"> {t("This is taking a while — the broadcaster may not actually be live.")}</span>}
         </div>
       )}
       <video
@@ -512,7 +513,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
             step={0.05}
             value={muted ? 0 : volume}
             onChange={(e) => changeVolume(Number(e.target.value))}
-            title="Volume"
+            title={t("Volume")}
           />
         </div>
 
@@ -527,7 +528,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
             type="button"
             className={`live-video-btn ${menu !== 'closed' ? 'active' : ''}`}
             onClick={() => setMenu(open => (open === 'closed' ? 'quality' : 'closed'))}
-            title="Settings"
+            title={t("Settings")}
           >
             <GearIcon />
           </button>
@@ -575,7 +576,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
                     </>
                   ) : (
                     <span className="live-video-menu-empty">
-                      This stream is sent at one quality only
+                      {t("This stream is sent at one quality only")}
                     </span>
                   )}
                 </div>
@@ -604,12 +605,12 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
             type="button"
             className={`live-video-btn ${minimized ? 'active' : ''}`}
             onClick={onMinimize}
-            title={minimized ? 'Back to full size' : 'Shrink into the corner'}
+            title={minimized ? t('Back to full size') : t('Shrink into the corner')}
           >
             <PipIcon />
           </button>
         ) : document.pictureInPictureEnabled && (
-          <button type="button" className="live-video-btn" onClick={togglePip} title="Picture in picture">
+          <button type="button" className="live-video-btn" onClick={togglePip} title={t("Picture in picture")}>
             <PipIcon />
           </button>
         )}
@@ -618,7 +619,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
           type="button"
           className="live-video-btn"
           onClick={toggleFullscreen}
-          title={fullscreen ? 'Leave fullscreen' : 'Fullscreen'}
+          title={fullscreen ? t('Leave fullscreen') : t('Fullscreen')}
         >
           {fullscreen ? <ExitFullscreenIcon /> : <FullscreenIcon />}
         </button>

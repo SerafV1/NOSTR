@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NostrCore } from '../nostr/core';
 import { CredentialManager } from '../nostr/crypto';
 import { NO_CONTACT_LIST_PROMPT } from '../utils/followPrompt';
+import { t } from '../i18n';
 
 interface FollowButtonProps {
   pubkey: string;
@@ -70,7 +71,7 @@ const FollowButton: React.FC<FollowButtonProps> = ({ pubkey, className }) => {
       }
     } catch (err) {
       setFollowing(was);
-      setError(err instanceof Error ? err.message : 'Failed to update follow list');
+      setError(err instanceof Error ? err.message : t('Failed to update follow list'));
     } finally {
       setBusy(false);
     }
