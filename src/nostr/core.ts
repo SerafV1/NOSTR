@@ -1354,6 +1354,41 @@ export class NostrCore {
   }
 
   /**
+   * Whether this reads like something a machine wrote for another machine:
+   * a long run of characters with no space in it that is not a link or a
+   * nostr reference — base64, hex, a signed blob.
+   */
+  static looksMachineWritten(content: string): boolean {
+    return (content || '').split(/\s+/).some(token =>
+      token.length >= 60
+      && !/^(https?:\/\/|nostr:|www\.)/i.test(token)
+      && /^[A-Za-z0-9+/=_\-:.]+$/.test(token));
+  }
+
+  /** Whether this author has shown a face: a name or a picture */
+  static hasPersonProfile(pubkey: string): boolean {
+    const profile = EventCache.getProfile(pubkey);
+    return !!(profile && (profile.name || profile.display_name || profile.picture));
+  }
+
+  /**
+   * The posts on the global feed that come from people.
+   *
+   * What a relay holds, newest first, is mostly not people: measured on a
+   * new account, the first screen was base64 blobs, an automation tool
+   * reporting a task done in Korean, and hashtag-and-link SEO spam, every
+   * one from an account with no profile at all — with fifty more of the
+   * same queued behind "new posts". Somebody new to nostr met that as their
+   * first look at it. A person has a name or a face; a machine seldom
+   * bothers.
+   */
+  static async keepPeople(events: NostrEventSigned[]): Promise<NostrEventSigned[]> {
+    const authors = Array.from(new Set(events.map(e => e.pubkey)));
+    await this.fetchProfiles(authors);
+    return events.filter(e => this.hasPersonProfile(e.pubkey) && !this.looksMachineWritten(e.content));
+  }
+
+  /**
    * Fetch global feed
    */
   static async fetchGlobalFeed(
@@ -1367,7 +1402,9 @@ export class NostrCore {
     const filters: NostrFilter[] = [
       {
         kinds: [EVENT_KINDS.TEXT_NOTE, EVENT_KINDS.POLL],
-        limit,
+        // Asked for more than is wanted: most of what a relay holds is
+        // machines talking, and it is taken out below
+        limit: limit * 3,
         ...(since !== undefined ? { since } : {}),
         ...(until !== undefined ? { until } : {})
       }
@@ -1375,7 +1412,8 @@ export class NostrCore {
 
     try {
       const relayPool = getRelayPool();
-      const events = this.dropBlocked(this.dropFutureEvents(await relayPool.fetchEvents(filters, waitForAll)));
+      const raw = this.dropBlocked(this.dropFutureEvents(await relayPool.fetchEvents(filters, waitForAll)));
+      const events = (await this.keepPeople(raw)).slice(0, limit);
       EventCache.addEvents(events);
       return events.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
     } catch (error) {

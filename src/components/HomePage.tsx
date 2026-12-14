@@ -456,6 +456,11 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
       // Prefetch the author's profile so the card renders instantly on click
       await NostrCore.fetchProfiles([event.pubkey]);
 
+      // The global feed is people only — see NostrCore.keepPeople
+      if (feedType === 'global' || (feedType === 'home' && !hasFollows)) {
+        if (!NostrCore.hasPersonProfile(event.pubkey) || NostrCore.looksMachineWritten(event.content)) return;
+      }
+
       noteFeedChange('live arrival', `1 post from ${event.pubkey.slice(0, 8)}`);
       setPendingEvents(prev => {
         if (prev.some(e => e.id === event.id)) return prev;
@@ -751,6 +756,12 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
       let merged = [...fetchedEvents, ...cachedNow.filter(e => !freshIds.has(e.id))]
         .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))
         .slice(0, 100);
+
+      // The global feed is people only, the cache included: a feed cached
+      // before this was so still holds the machines' posts
+      if (feedType === 'global' || (feedType === 'home' && followedRef.current.length === 0)) {
+        merged = merged.filter(e => NostrCore.hasPersonProfile(e.pubkey) && !NostrCore.looksMachineWritten(e.content));
+      }
 
       // A real home feed must only contain followed authors — drops global
       // posts cached earlier by the no-follows fallback
