@@ -636,5 +636,16 @@
 "advertising mentions": "menções publicitárias",
 "no profile, messages with links": "sem perfil, mensagens com links",
 "disguised letters, messages with links": "letras disfarçadas, mensagens com links",
-"wallet / airdrop scam messages": "golpe de carteira / airdrop em mensagens"
+"wallet / airdrop scam messages": "golpe de carteira / airdrop em mensagens",
+"Trending in your network": "Em alta na sua rede",
+"Among well-known nostr users, last 24 hours": "Entre usuários conhecidos do nostr, últimas 24 horas",
+"Last 24 hours": "Últimas 24 horas",
+"Reading your network…": "Lendo sua rede…",
+"Nothing has caught on in your network today yet.": "Nada chamou atenção na sua rede hoje ainda.",
+"Well-known nostr users who took notice of it": "Usuários conhecidos do nostr que deram atenção",
+"People you follow who took notice of it": "Pessoas que você segue que deram atenção",
+"{count} person": "{count} pessoa",
+"{count} people": "{count} pessoas",
+"is a guest on": "é convidado em",
+"is live now —": "está ao vivo —"
 }

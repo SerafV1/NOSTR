@@ -636,5 +636,16 @@
 "advertising mentions": "广告式提及",
 "no profile, messages with links": "无个人资料，消息中带链接",
 "disguised letters, messages with links": "伪装字母，消息中带链接",
-"wallet / airdrop scam messages": "消息中的钱包/空投诈骗"
+"wallet / airdrop scam messages": "消息中的钱包/空投诈骗",
+"Trending in your network": "你的网络中的热门",
+"Among well-known nostr users, last 24 hours": "知名 nostr 用户中，过去 24 小时",
+"Last 24 hours": "过去 24 小时",
+"Reading your network…": "正在读取你的网络…",
+"Nothing has caught on in your network today yet.": "今天你的网络中还没有热门内容。",
+"Well-known nostr users who took notice of it": "关注到它的知名 nostr 用户",
+"People you follow who took notice of it": "你关注的人中注意到它的人",
+"{count} person": "{count} 人",
+"{count} people": "{count} 人",
+"is a guest on": "作为嘉宾参加",
+"is live now —": "正在直播 —"
 }

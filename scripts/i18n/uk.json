@@ -636,5 +636,16 @@
 "advertising mentions": "рекламні згадки",
 "no profile, messages with links": "немає профілю, повідомлення з посиланнями",
 "disguised letters, messages with links": "замасковані літери, повідомлення з посиланнями",
-"wallet / airdrop scam messages": "шахрайство з гаманцями / аірдропом у повідомленнях"
+"wallet / airdrop scam messages": "шахрайство з гаманцями / аірдропом у повідомленнях",
+"Trending in your network": "Популярне у вашій мережі",
+"Among well-known nostr users, last 24 hours": "Серед відомих користувачів nostr, останні 24 години",
+"Last 24 hours": "Останні 24 години",
+"Reading your network…": "Читаю вашу мережу…",
+"Nothing has caught on in your network today yet.": "Сьогодні у вашій мережі поки нічого не набрало популярності.",
+"Well-known nostr users who took notice of it": "Відомі користувачі nostr, які на це відреагували",
+"People you follow who took notice of it": "Люди з ваших підписок, які на це відреагували",
+"{count} person": "{count} людина",
+"{count} people": "{count} людина|{count} людини|{count} людей",
+"is a guest on": "у гостях на",
+"is live now —": "зараз в ефірі —"
 }

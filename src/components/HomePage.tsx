@@ -12,6 +12,7 @@ import { noteFeedChange } from '../utils/feedTrail';
 import EventCard from './EventCard';
 import Pic from './Pic';
 import FollowSuggestions from './FollowSuggestions';
+import TrendingCard from './TrendingCard';
 import { isReplyEvent } from '../utils/threads';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { t, tn } from '../i18n';
@@ -1196,7 +1197,7 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                       <span className="live-banner-badge">{t("LIVE")}</span>
                       {profile?.picture && <Pic src={profile.picture} className="live-banner-avatar" width={28} height={28} />}
                       <span className="live-banner-text">
-                        <strong><EmojiText text={name} emojis={profile?.emojis} /></strong> {isGuest ? 'is a guest on' : 'is live now —'} {info.title}
+                        <strong><EmojiText text={name} emojis={profile?.emojis} /></strong> {isGuest ? t('is a guest on') : t('is live now —')} {info.title}
                       </span>
                     </button>
                   );
@@ -1204,6 +1205,8 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
               </div>
             )}
           </div>
+          {/* What the people you follow took notice of today */}
+          <TrendingCard relaysConnected={relaysConnected} onNavigateToNote={id => onNavigateToNote?.(id)} />
         </aside>
       </div>
     </div>

@@ -636,5 +636,16 @@
 "advertising mentions": "рекламные упоминания",
 "no profile, messages with links": "нет профиля, сообщения со ссылками",
 "disguised letters, messages with links": "замаскированные буквы, сообщения со ссылками",
-"wallet / airdrop scam messages": "мошенничество с кошельками / аирдропом в сообщениях"
+"wallet / airdrop scam messages": "мошенничество с кошельками / аирдропом в сообщениях",
+"Trending in your network": "Популярное в вашей сети",
+"Among well-known nostr users, last 24 hours": "Среди известных пользователей nostr, последние 24 часа",
+"Last 24 hours": "Последние 24 часа",
+"Reading your network…": "Читаю вашу сеть…",
+"Nothing has caught on in your network today yet.": "Сегодня в вашей сети пока ничего не набрало популярности.",
+"Well-known nostr users who took notice of it": "Известные пользователи nostr, которые на это отреагировали",
+"People you follow who took notice of it": "Люди из ваших подписок, которые на это отреагировали",
+"{count} person": "{count} человек",
+"{count} people": "{count} человек|{count} человека|{count} человек",
+"is a guest on": "в гостях на",
+"is live now —": "сейчас в эфире —"
 }
