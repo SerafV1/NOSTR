@@ -10500,3 +10500,7 @@ body:has(.live-chat-dock) .inline-stream-playing.docked {
   align-self: flex-start;
   margin-top: 4px;
 }
+
+.wot-badge strong {
+  margin-right: 4px;
+}
