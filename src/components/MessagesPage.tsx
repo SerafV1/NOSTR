@@ -79,6 +79,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
   const loadMessages = async (quiet = false) => {
     const cached = PersistentCache.get<DirectMessage[]>(`dm_${pubkey}`);
     if (cached && cached.length > 0) {
+      NostrCore.judgeMessages(cached);
       setMessages(cached);
       setLoading(false);
     } else {
@@ -91,6 +92,9 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
       // group of five needs five names before it can be drawn as anything
       const people = Array.from(new Set(fetched.flatMap(m => m.participants)));
       const contactProfiles = await NostrCore.fetchProfiles(people);
+      // Unasked-for messages from bots and scams, now that it is known who
+      // has a profile at all
+      NostrCore.judgeMessages(fetched);
       setProfiles(prev => ({ ...prev, ...Object.fromEntries(contactProfiles) }));
 
       // Merged, never replaced. A fetch answers with whatever the relays

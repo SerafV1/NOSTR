@@ -200,6 +200,47 @@ export function worthLookingAt(event: NostrEventSigned, follows: () => string[])
   return true;
 }
 
+/**
+ * A private message nobody asked for: from someone not followed, in a
+ * conversation you never wrote in. The same signs as a reply — a link
+ * from an account with no profile, in disguised letters or in a wallet
+ * scam's words — and a reply bot's pace in public gives it away too.
+ * True when it made the sender newly hidden.
+ */
+export function noteSpamMessage(sender: string, text: string, follows: () => string[]): boolean {
+  const settings = readBotSettings();
+  if (!settings.enabled || !settings.spam) return false;
+  if (sender in settings.hidden || settings.allowed.includes(sender)) return false;
+  if (sender === CredentialManager.getPublicKey()) return false;
+  if (!LINK.test(text)) return false;
+  const why = profileless.has(sender)
+    ? 'no profile, messages with links'
+    : disguised(text)
+      ? 'disguised letters, messages with links'
+      : SCAM.test(text)
+        ? 'wallet / airdrop scam messages'
+        : null;
+  if (!why || follows().includes(sender)) return false;
+  writeBotSettings({
+    ...settings,
+    hidden: { ...settings.hidden, [sender]: '' },
+    why: { ...(settings.why || {}), [sender]: why }
+  });
+  return true;
+}
+
+/** A private message's sender, worth the same look at their public notes */
+export function messageWorthLookingAt(sender: string, text: string, follows: () => string[]): boolean {
+  const settings = readBotSettings();
+  if (!settings.enabled || !settings.spam) return false;
+  if (lookedAt.has(sender) || sender in settings.hidden || settings.allowed.includes(sender)) return false;
+  if (sender === CredentialManager.getPublicKey()) return false;
+  if (!LINK.test(text) && !profileless.has(sender)) return false;
+  if (follows().includes(sender)) return false;
+  lookedAt.add(sender);
+  return true;
+}
+
 /** A look that found nothing to go on: allowed again */
 export const lookAgainLater = (pubkey: string): void => { lookedAt.delete(pubkey); };
 

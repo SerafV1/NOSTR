@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { nip19 } from 'nostr-tools';
 import { isQuoteOf, directParentId, targetOfResponse } from '../utils/threads';
-import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings, worthLookingAt, isReplyFlood, hideAs, startChecking, doneChecking, lookAgainLater } from './botMute';
+import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings, worthLookingAt, isReplyFlood, hideAs, startChecking, doneChecking, lookAgainLater, noteSpamMessage, messageWorthLookingAt } from './botMute';
 import { NostrCrypto, CredentialManager, ExtensionManager } from './crypto';
 import { getRelayPool, RelayPool, DEFAULT_RELAYS, restRelay, isRelayResting } from './relay';
 import { replyTags } from './replyTags';
@@ -871,6 +871,27 @@ export class NostrCore {
         this.queueBotForMuteList(event.pubkey);
       } else if (worthLookingAt(event, follows)) {
         void this.lookForReplyFlood(event.pubkey);
+      }
+    }
+    if (found) this.announceMutes();
+  }
+
+  /**
+   * Private messages nobody asked for, judged as replies are — but only in
+   * a conversation with one other person that you have never written in.
+   * Anyone you have answered is somebody you are talking to.
+   */
+  static judgeMessages(messages: { senderPubkey: string; participants: string[]; key: string; content: string; isOwn: boolean }[]): void {
+    const spoken = new Set(messages.filter(m => m.isOwn).map(m => m.key));
+    const follows = () => this.getCachedFollowedAccounts();
+    let found = false;
+    for (const message of messages) {
+      if (message.isOwn || spoken.has(message.key) || message.participants.length !== 1) continue;
+      if (noteSpamMessage(message.senderPubkey, message.content, follows)) {
+        found = true;
+        this.queueBotForMuteList(message.senderPubkey);
+      } else if (messageWorthLookingAt(message.senderPubkey, message.content, follows)) {
+        void this.lookForReplyFlood(message.senderPubkey);
       }
     }
     if (found) this.announceMutes();
