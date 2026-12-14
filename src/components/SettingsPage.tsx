@@ -15,7 +15,7 @@ interface SettingsPageProps {
 }
 
 const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
-  usePageMeta({ title: 'Settings', noindex: true });
+  usePageMeta({ title: t('Settings'), noindex: true });
   const location = useLocation();
   const section = location.pathname.endsWith('/media')
     ? 'media'
@@ -40,7 +40,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
             to="/settings/relays"
             className={`settings-tab ${section === 'relays' ? 'active' : ''}`}
           >
-            Relays
+            {t("Relays")}
           </Link>
           <Link
             to="/settings/media"
@@ -52,25 +52,25 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ relaysConnected }) => {
             to="/settings/muted"
             className={`settings-tab ${section === 'muted' ? 'active' : ''}`}
           >
-            Muted
+            {t("Muted")}
           </Link>
           <Link
             to="/settings/bots"
             className={`settings-tab ${section === 'bots' ? 'active' : ''}`}
           >
-            Bots
+            {t("Bots")}
           </Link>
           <Link
             to="/settings/wallet"
             className={`settings-tab ${section === 'wallet' ? 'active' : ''}`}
           >
-            Wallet
+            {t("Wallet")}
           </Link>
           <Link
             to="/settings/backup"
             className={`settings-tab ${section === 'backup' ? 'active' : ''}`}
           >
-            Backup
+            {t("Backup")}
           </Link>
         </div>
 

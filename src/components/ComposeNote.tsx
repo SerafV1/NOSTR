@@ -562,7 +562,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
         <div className="compose-draft-notice">
           <span>Unfinished {replyTo ? 'reply' : 'post'} restored</span>
           <button type="button" className="compose-draft-discard" onClick={discardDraft}>
-            Discard
+            {t("Discard")}
           </button>
         </div>
       )}
@@ -644,14 +644,14 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
               className={`poll-type-btn ${pollType === 'user' ? 'active' : ''}`}
               onClick={() => setPollType('user')}
             >
-              <PersonIcon /> User Poll
+              <PersonIcon /> {t("User Poll")}
             </button>
             <button
               type="button"
               className={`poll-type-btn ${pollType === 'zap' ? 'active' : ''}`}
               onClick={() => setPollType('zap')}
             >
-              <ZapIcon /> Zap Poll
+              <ZapIcon /> {t("Zap Poll")}
             </button>
           </div>
 
@@ -893,7 +893,7 @@ const ComposeNote: React.FC<ComposeNoteProps> = ({ onPublished, replyTo, quoteNo
               }}
               title={t("Add a GIF")}
             >
-              GIF
+              {t("GIF")}
             </button>
             {showGifPicker && gifPicker.render(
               <div className="compose-emoji-popup" ref={gifPicker.popupRef} style={gifPicker.style}>

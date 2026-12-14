@@ -303,7 +303,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
               >
                 {/* Not yet known is its own state: offering "Follow" while
                     the answer is still coming was wrong half the time */}
-                {isFollowing === null ? '…' : isFollowing ? 'Unfollow' : 'Follow'}
+                {isFollowing === null ? '…' : isFollowing ? t('Unfollow') : t('Follow')}
               </button>
               <button
                 type="button"
@@ -311,7 +311,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
                 onClick={handleBlockToggle}
                 disabled={busy !== null}
               >
-                {busy === 'block' ? '...' : blocked ? 'Unmute' : 'Mute'}
+                {busy === 'block' ? '...' : blocked ? t('Unmute') : t('Mute')}
               </button>
             </div>
           )}

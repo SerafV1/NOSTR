@@ -450,7 +450,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                   triggerClassName="btn btn-secondary btn-small btn-with-icon"
                   triggerTitle={`Zap ${hostName}`}
                 >
-                  <ZapIcon /> Zap
+                  <ZapIcon /> {t("Zap")}
                 </ZapButton>
               )}
 
@@ -525,7 +525,7 @@ const LiveStreamPage: React.FC<LiveStreamPageProps> = ({ kind, pubkey, identifie
                 onClick={() => setSharing(true)}
                 title={t("Post this stream to nostr")}
               >
-                <ShareIcon /> Share
+                <ShareIcon /> {t("Share")}
               </button>
 
             </div>

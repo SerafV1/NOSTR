@@ -135,7 +135,7 @@ const plural = (role: string): string => {
  * groups people are in through Armada, Chachi or 0xchat.
  */
 const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToProfile, onNavigateToNote, onNavigateToTopic }) => {
-  usePageMeta({ title: 'Groups', description: t('Public rooms and communities on nostr, read and joined from RAZR.') });
+  usePageMeta({ title: t('Groups'), description: t('Public rooms and communities on nostr, read and joined from RAZR.') });
   // A server and a group each have an address of their own, so either can be
   // linked to and opened straight into
   const { server, groupId, communityId } = useParams();
@@ -1196,7 +1196,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
             <h3>New group on {relayLabel(activeRelay)}</h3>
 
             <label>
-              Name
+              {t("Name")}
               <input
                 type="text"
                 value={newGroup.name}
@@ -1219,7 +1219,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 ? <img src={newGroup.picture} alt=""  loading="lazy" decoding="async" />
                 : <span className="groups-avatar-placeholder">{(newGroup.name || '?').charAt(0).toUpperCase()}</span>}
               <label className="groups-upload">
-                {uploadPct === null ? 'Choose a picture' : `${uploadPct}%`}
+                {uploadPct === null ? t('Choose a picture') : `${uploadPct}%`}
                 <input type="file" accept="image/*" hidden onChange={pickGroupPicture} />
               </label>
               {newGroup.picture && (
@@ -1289,7 +1289,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
             </p>
 
             <label>
-              Name
+              {t("Name")}
               <input
                 type="text"
                 value={makingCommunity.name}
@@ -1313,7 +1313,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
 
             <div className="groups-make-buttons">
               <button type="button" onClick={() => setMakingCommunity(null)} disabled={communityBusy}>
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -1373,7 +1373,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                 onClick={() => void shareLink(addressOf(active.relay, active.id), 'group')}
                 title={t("Copy a link to this group")}
               >
-                {copied === 'group' ? 'Link copied' : 'Share'}
+                {copied === 'group' ? t('Link copied') : t('Share')}
               </button>
               {canSign && (
                 <button type="button" className="groups-join-btn" onClick={pressJoin}>
@@ -1392,7 +1392,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                   onKeyDown={e => { if (e.key === 'Enter') pressJoin(); }}
                 />
                 <button type="button" onClick={() => { setAskingForCode(false); setInviteCode(''); }}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </div>
             )}
@@ -1594,7 +1594,7 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
                         setShowGifs(true);
                       }}
                     >
-                      GIF
+                      {t("GIF")}
                     </button>
                     {showGifs && gifs.render(
                       <div className="groups-picker-popup" ref={gifs.popupRef} style={gifs.style}>
@@ -1630,13 +1630,13 @@ const GroupsPage: React.FC<GroupsPageProps> = ({ relaysConnected, onNavigateToPr
         {active && (
           <>
             <h3>
-              Members
+              {t("Members")}
               {members.length > 0 && <span className="groups-members-count">{members.length}</span>}
             </h3>
             {byRank.map(({ role, people }) => (
               <div className="groups-rank" key={role}>
                 <h4 title={roleMeanings[role] || undefined}>
-                  {role === MEMBER ? 'Members' : plural(role)}
+                  {role === MEMBER ? t('Members') : plural(role)}
                   <span className="groups-members-count">{people.length}</span>
                 </h4>
                 {people.map(pubkey => (

@@ -196,7 +196,7 @@ const ZapButton: React.FC<ZapButtonProps> = ({
                   {t("Open wallet")}
                 </a>
                 <button type="button" className="btn btn-secondary btn-small" onClick={closeMenu}>
-                  Close
+                  {t("Close")}
                 </button>
               </div>
             </div>

@@ -1,5 +1,4 @@
 import React from 'react';
-import { t } from '../i18n';
 
 interface RazrWordmarkProps {
   className?: string;
@@ -19,7 +18,7 @@ interface RazrWordmarkProps {
 const RazrWordmark: React.FC<RazrWordmarkProps> = ({ className, height = 26 }) => {
   // One id set per instance, or two marks on a page share gradients and clips
   const uid = React.useId().replace(/:/g, '');
-  const word = { fontFamily: t('Carlito, sans-serif'), fontWeight: 700, fontSize: 52, letterSpacing: 5 };
+  const word = { fontFamily: 'Carlito, sans-serif', fontWeight: 700, fontSize: 52, letterSpacing: 5 };
 
   return (
     <svg
@@ -28,7 +27,7 @@ const RazrWordmark: React.FC<RazrWordmarkProps> = ({ className, height = 26 }) =
       height={height}
       fill="none"
       role="img"
-      aria-label={t("RAZR")}
+      aria-label="RAZR"
     >
       <defs>
         <linearGradient id={`${uid}-ink`} x1="0" y1="0" x2="200" y2="0" gradientUnits="userSpaceOnUse">
@@ -55,12 +54,12 @@ const RazrWordmark: React.FC<RazrWordmarkProps> = ({ className, height = 26 }) =
 
       <g fill={`url(#${uid}-ink)`} {...word}>
         {/* The upper half, slid along the cut */}
-        <text x="2" y="45" clipPath={`url(#${uid}-above)`} transform="translate(6 -1)">{t("RAZR")}</text>
-        <text x="2" y="45" clipPath={`url(#${uid}-below)`}>{t("RAZR")}</text>
+        <text x="2" y="45" clipPath={`url(#${uid}-above)`} transform="translate(6 -1)">RAZR</text>
+        <text x="2" y="45" clipPath={`url(#${uid}-below)`}>RAZR</text>
       </g>
 
       {/* The edge that did it */}
-      <path d={t("M0 34.6 L200 18.6 L200 20.2 L0 36.2 Z")} fill={`url(#${uid}-glint)`} />
+      <path d="M0 34.6 L200 18.6 L200 20.2 L0 36.2 Z" fill={`url(#${uid}-glint)`} />
     </svg>
   );
 };

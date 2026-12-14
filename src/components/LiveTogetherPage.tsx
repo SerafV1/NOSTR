@@ -177,7 +177,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                     ? <span className="live-stream-badge">{t("LIVE")}</span>
                     : (
                       <span className="live-together-tile-ended">
-                        {stream.info.status === 'planned' ? 'Not started' : 'Ended'}
+                        {stream.info.status === 'planned' ? t('Not started') : t('Ended')}
                       </span>
                     )}
                   {stream.info.currentParticipants !== undefined && (
@@ -228,7 +228,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                       recipientEmojis={stream.profile?.emojis}
                       eventAddress={liveEventAddress(30311, stream.info.pubkey, stream.info.dTag)}
                     >
-                      <ZapIcon /> Zap
+                      <ZapIcon /> {t("Zap")}
                     </ZapButton>
                   )}
 
@@ -238,7 +238,7 @@ const LiveTogetherPage: React.FC<LiveTogetherPageProps> = ({
                     onClick={() => setSharing(stream)}
                     title={t("Post this stream to nostr")}
                   >
-                    <ShareIcon /> Share
+                    <ShareIcon /> {t("Share")}
                   </button>
 
                   {/* The way back to watching one stream: keep the one you

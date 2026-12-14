@@ -73,9 +73,9 @@ const ProfileMediaField: React.FC<ProfileMediaFieldProps> = ({ id, label, placeh
           className="btn btn-secondary btn-small"
           onClick={() => fileRef.current?.click()}
           disabled={progress !== null || servers.length === 0}
-          title={servers.length === 0 ? 'Add a media server in Settings first' : 'Upload a picture from this device'}
+          title={servers.length === 0 ? t('Add a media server in Settings first') : t('Upload a picture from this device')}
         >
-          {progress !== null ? `Uploading… ${Math.round(progress)}%` : 'Upload'}
+          {progress !== null ? `Uploading… ${Math.round(progress)}%` : t('Upload')}
         </button>
         {servers.length > 1 && (
           <select

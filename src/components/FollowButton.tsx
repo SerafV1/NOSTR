@@ -83,11 +83,11 @@ const FollowButton: React.FC<FollowButtonProps> = ({ pubkey, className }) => {
       className={className || 'btn btn-secondary btn-small'}
       onClick={toggle}
       disabled={busy || following === null}
-      title={error || (following ? 'Unfollow' : 'Follow')}
+      title={error || (following ? t('Unfollow') : t('Follow'))}
     >
       {/* "Unfollow", as the hover card and the profile page both say — the
           button names what pressing it does, not the state it reports */}
-      {following === null ? '…' : following ? 'Unfollow' : 'Follow'}
+      {following === null ? '…' : following ? t('Unfollow') : t('Follow')}
     </button>
   );
 };

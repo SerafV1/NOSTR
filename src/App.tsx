@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import {
   Routes,
   Route,
@@ -335,6 +335,45 @@ function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   // Small screens collapse the destinations behind one button
   const [navOpen, setNavOpen] = useState(false);
+  /**
+   * Whether the row of destinations fits beside the title and the buttons.
+   * It used to collapse into a menu button below a fixed width, measured
+   * for the English labels; in German they are half as long again, and the
+   * row ran under the tip button. Now it is measured: the row's own width,
+   * taken while it is laid out in full, against the room there is.
+   */
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const navNeeds = useRef(0);
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const measure = () => {
+      const nav = navRef.current;
+      if (nav) {
+        // The items laid out in one row for a moment, unseen, whether or not
+        // the menu is folded away right now — so the answer never depends
+        // on the state it is deciding
+        nav.classList.add('nav-measuring');
+        const items = Array.from(nav.children) as HTMLElement[];
+        const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+        navNeeds.current = items.reduce((sum, item) => sum + item.offsetWidth, 0) + gap * Math.max(0, items.length - 1);
+        nav.classList.remove('nav-measuring');
+      }
+      const room = header.clientWidth - (titleRef.current?.offsetWidth || 0) - (rightRef.current?.offsetWidth || 0) - 48;
+      setNavCollapsed(navNeeds.current > 0 && navNeeds.current > room);
+    };
+    measure();
+    // Laid out first in a fallback font, the labels measure wider than they
+    // are; once the real one is in, they are measured again
+    void document.fonts?.ready.then(measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   // Signing through a remote signer takes as long as approving it does, and
   // in the meantime a like otherwise looks like it did nothing
   const [awaitingSignature, setAwaitingSignature] = useState(0);
@@ -679,8 +718,8 @@ function App() {
   return (
     <div className="app">
       {!poppedOutChat && <header className="app-header">
-        <div className="header-content">
-          <h1 className="app-title"><RazrWordmark height={26} /></h1>
+        <div className={`header-content ${navCollapsed ? 'nav-collapsed' : ''}`} ref={headerRef}>
+          <h1 className="app-title" ref={titleRef}><RazrWordmark height={26} /></h1>
           <button
             type="button"
             className="nav-toggle"
@@ -695,33 +734,33 @@ function App() {
               <span className="nav-toggle-dot" />
             )}
           </button>
-          <nav className={`header-nav ${navOpen ? 'open' : ''}`}>
+          <nav className={`header-nav ${navOpen ? 'open' : ''}`} ref={navRef}>
             {/* Everything but Live wants an account, so without one they are
                 links to the login screen and nothing more */}
             {!browsingAnonymously && (
               <Link to="/" className={`nav-btn ${location.pathname === '/' ? 'active' : ''}`}>
-                Home
+                {t("Home")}
               </Link>
             )}
             <Link to="/live" className={`nav-btn ${location.pathname.startsWith('/live') ? 'active' : ''}`}>
-              Live
+              {t("Live")}
             </Link>
             {/* Not startsWith('/s') — that is also /search and /settings */}
             <Link
               to="/s"
               className={`nav-btn ${location.pathname === '/s' || location.pathname.startsWith('/s/') || location.pathname.startsWith('/groups') ? 'active' : ''}`}
             >
-              Groups
+              {t("Groups")}
             </Link>
             {!browsingAnonymously && <>
             <Link to="/search" className={`nav-btn ${location.pathname === '/search' ? 'active' : ''}`}>
-              Search
+              {t("Search")}
             </Link>
             <Link
               to="/notifications"
               className={`nav-btn nav-btn-icon ${location.pathname === '/notifications' ? 'active' : ''}`}
             >
-              <BellIcon /> Notifications
+              <BellIcon /> {t("Notifications")}
               {unreadNotifications > 0 && (
                 <span className="nav-badge">{unreadNotifications > 99 ? '99+' : unreadNotifications}</span>
               )}
@@ -730,7 +769,7 @@ function App() {
               to="/messages"
               className={`nav-btn nav-btn-icon ${location.pathname.startsWith('/messages') ? 'active' : ''}`}
             >
-              <MessageIcon /> Messages
+              <MessageIcon /> {t("Messages")}
               {unreadMessages > 0 && (
                 <span className="nav-badge">{unreadMessages > 99 ? '99+' : unreadMessages}</span>
               )}
@@ -739,11 +778,11 @@ function App() {
               to="/settings/relays"
               className={`nav-btn nav-btn-icon ${location.pathname.startsWith('/settings') ? 'active' : ''}`}
             >
-              <SettingsIcon /> Settings
+              <SettingsIcon /> {t("Settings")}
             </Link>
             </>}
           </nav>
-          <div className="header-right">
+          <div className="header-right" ref={rightRef}>
             {/* The project asking for support: its page shows who already
                 has, and is where the zap is sent from */}
             <Link
@@ -751,7 +790,7 @@ function App() {
               className="btn btn-secondary btn-small btn-with-icon header-tip-btn"
               title={t("Support RAZR and see who already does")}
             >
-              <ZapIcon /> Tip RAZR
+              <ZapIcon /> {t("Tip RAZR")}
             </Link>
             {browsingAnonymously ? (
               <Link to="/" className="btn btn-primary btn-small">{t("Log in")}</Link>
@@ -772,7 +811,7 @@ function App() {
                 </Link>
                 <AccountMenu />
                 <button className="logout-btn" onClick={handleLogout}>
-                  Logout
+                  {t("Logout")}
                 </button>
               </>
             )}

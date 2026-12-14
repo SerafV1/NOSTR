@@ -142,7 +142,7 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
     <div className="uploaded-media">
       <div className="uploaded-media-controls">
         <label className="btn btn-secondary btn-small">
-          {uploading === null ? 'Upload a file' : `Uploading… ${uploading}%`}
+          {uploading === null ? t('Upload a file') : `Uploading… ${uploading}%`}
           <input
             type="file"
             hidden
@@ -205,10 +205,10 @@ const UploadedMedia: React.FC<UploadedMediaProps> = ({ pubkey }) => {
             </div>
             <div className="uploaded-media-actions">
               <button type="button" onClick={() => copy(blob)}>
-                {copied === blob.sha256 ? 'Copied' : 'Copy link'}
+                {copied === blob.sha256 ? t('Copied') : t('Copy link')}
               </button>
               <button type="button" onClick={() => save(blob)} disabled={saving === blob.sha256}>
-                {saving === blob.sha256 ? 'Saving…' : 'Download'}
+                {saving === blob.sha256 ? t('Saving…') : t('Download')}
               </button>
             </div>
           </div>

@@ -6,6 +6,7 @@ import { formatAddress } from '../utils/helpers';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
 import { t } from '../i18n';
+import { tx } from '../i18n/tx';
 
 /**
  * Bots hidden without being muted one by one, and the way to let any of
@@ -84,7 +85,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
       <div key={pubkey} className="muted-row">
         {pick && (
           onList.has(pubkey)
-            ? <span className="bot-on-list" title={t("Already on your nostr mute list")}>✓ muted</span>
+            ? <span className="bot-on-list" title={t("Already on your nostr mute list")}>✓ {t("muted")}</span>
             : <input
                 type="checkbox"
                 className="bot-pick"
@@ -99,7 +100,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
             : <span className="muted-avatar-placeholder">{name.charAt(0).toUpperCase()}</span>}
           <span className="muted-name">
             <EmojiText text={name} emojis={profile?.emojis} />
-            {settings.why?.[pubkey] && <span className="bot-why">{settings.why[pubkey]}</span>}
+            {settings.why?.[pubkey] && <span className="bot-why">{t(settings.why[pubkey])}</span>}
           </span>
         </span>
         {action}
@@ -111,9 +112,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
     <div className="bot-settings">
       <h2>{t("Bots")}</h2>
       <p className="settings-description">
-        Accounts that say they are bots (<code>"bot": true</code> in their profile, NIP-24) are hidden
-        everywhere a mute reaches — replies, feeds, notifications, messages and stream chat — as soon as
-        their profile is seen. Nothing is signed or published; accounts you follow are never hidden.
+        {tx('Accounts that say they are bots ({code} in their profile, NIP-24) are hidden everywhere a mute reaches — replies, feeds, notifications, messages and stream chat — as soon as their profile is seen. Nothing is signed or published; accounts you follow are never hidden.', { code: <code>"bot": true</code> })}
       </p>
 
       <label className="bot-option">
@@ -152,13 +151,13 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
         />
         {t("Also add each new one to my nostr mute list")}{' '}
         <span className="bot-option-hint">
-          so other clients hide them too — signed in a batch every few seconds; with an extension, each batch asks to be approved
+          {t('so other clients hide them too — signed in a batch every few seconds; with an extension, each batch asks to be approved')}
         </span>
       </label>
 
       {settings.enabled && (
         <>
-          <h3>Hidden ({hidden.length})</h3>
+          <h3>{t('Hidden ({count})', { count: hidden.length })}</h3>
           {hidden.length === 0 ? (
             <p className="settings-description">{t("No bots met yet. They are listed here as they turn up.")}</p>
           ) : (
@@ -177,7 +176,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
                     className="link-button"
                     onClick={() => setPicked(picked.size === pickable.length ? new Set() : new Set(pickable))}
                   >
-                    {picked.size === pickable.length ? 'Pick none' : 'Pick all'}
+                    {picked.size === pickable.length ? t('Pick none') : t('Pick all')}
                   </button>
                   <button
                     type="button"
@@ -185,7 +184,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
                     onClick={addToMuteList}
                     disabled={adding || picked.size === 0}
                   >
-                    {adding ? 'Adding…' : `Add ${picked.size || ''} picked to my nostr mute list`.replace('  ', ' ')}
+                    {adding ? t('Adding…') : picked.size ? t('Add {count} picked to my nostr mute list', { count: picked.size }) : t('Add picked to my nostr mute list')}
                   </button>
                 </div>
               )}
@@ -196,7 +195,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
 
           {letThrough.length > 0 && (
             <>
-              <h3>Let through ({letThrough.length})</h3>
+              <h3>{t('Let through ({count})', { count: letThrough.length })}</h3>
               <div className="muted-list">
                 {letThrough.map(pk => row(pk, (
                   <button type="button" className="btn btn-secondary btn-small" onClick={() => { hideBotAgain(pk); NostrCore.refreshMutes(); reload(); }}>

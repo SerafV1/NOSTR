@@ -19,9 +19,9 @@ interface NotePageProps {
 type ReplyOrder = 'oldest' | 'newest' | 'top';
 
 const ORDERS: { id: ReplyOrder; label: string; title: string }[] = [
-  { id: 'oldest', label: 'Oldest', title: t('In the order they were written, which is how a conversation reads') },
-  { id: 'newest', label: 'Newest', title: t('The most recent answers first') },
-  { id: 'top', label: 'Top', title: t('Whatever drew the most — likes, reposts, answers and zaps together') }
+  { id: 'oldest', label: t('Oldest'), title: t('In the order they were written, which is how a conversation reads') },
+  { id: 'newest', label: t('Newest'), title: t('The most recent answers first') },
+  { id: 'top', label: t('Top'), title: t('Whatever drew the most — likes, reposts, answers and zaps together') }
 ];
 
 /**
@@ -339,7 +339,7 @@ const NotePage: React.FC<NotePageProps> = ({ noteId, relaysConnected, onNavigate
       <div className="note-container">
         <button className="back-btn" onClick={onBack}>
           <span className="back-btn-arrow" aria-hidden="true">←</span>
-          Back
+          {t("Back")}
         </button>
 
         {(loading || (!relaysConnected && !note)) && (

@@ -103,7 +103,7 @@ const MutedSettings: React.FC<MutedSettingsProps> = ({ relaysConnected }) => {
               disabled={working === pubkey}
               onClick={() => unmute(pubkey)}
             >
-              {working === pubkey ? '…' : 'Unmute'}
+              {working === pubkey ? '…' : t('Unmute')}
             </button>
           </div>
         );

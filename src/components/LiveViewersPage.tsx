@@ -39,7 +39,7 @@ const LiveViewersPage: React.FC<LiveViewersPageProps> = ({
   identifier,
   relaysConnected
 }) => {
-  usePageMeta({ title: 'Viewers', noindex: true });
+  usePageMeta({ title: t('Viewers'), noindex: true });
   // Left running in OBS for days at a time, so it picks up a new build on
   // its own rather than showing yesterday's code until somebody refreshes
   useReloadOnNewBuild();
@@ -272,7 +272,7 @@ const LiveViewersPage: React.FC<LiveViewersPageProps> = ({
               checked={transparent}
               onChange={(e) => choose({ transparent: e.target.checked, bold })}
             />
-            Transparent
+            {t("Transparent")}
           </label>
           <label>
             <input
@@ -280,7 +280,7 @@ const LiveViewersPage: React.FC<LiveViewersPageProps> = ({
               checked={bold}
               onChange={(e) => choose({ transparent, bold: e.target.checked })}
             />
-            Bold
+            {t("Bold")}
           </label>
           <button type="button" className="live-chat-obs-btn" onClick={copyLink}>
             {copied ? '✓ Copied' : '🔗 Copy link'}

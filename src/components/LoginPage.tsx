@@ -359,7 +359,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                     className="btn btn-primary"
                     onClick={() => onLogin(privkey)}
                   >
-                    Continue
+                    {t("Continue")}
                   </button>
                 </div>
               )}

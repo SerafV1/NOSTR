@@ -1039,7 +1039,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
                 checked={!!transparent}
                 onChange={(e) => onDisplayChange({ transparent: e.target.checked, bold: !!bold })}
               />
-              Transparent
+              {t("Transparent")}
             </label>
             <label title={t("Heavier text, which carries better over a picture")}>
               <input
@@ -1047,7 +1047,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
                 checked={!!bold}
                 onChange={(e) => onDisplayChange({ transparent: !!transparent, bold: e.target.checked })}
               />
-              Bold
+              {t("Bold")}
             </label>
           </span>
         )}
@@ -1107,7 +1107,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
                   className="btn btn-secondary btn-small"
                   onClick={() => unmuteForEveryone(target)}
                 >
-                  Unmute
+                  {t("Unmute")}
                 </button>
               </div>
             );
@@ -1122,7 +1122,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
             {justMuted.forEveryone ? ' for everyone here' : ''}
           </span>
           <button type="button" className="btn btn-secondary btn-small" onClick={undoMute}>
-            Undo
+            {t("Undo")}
           </button>
         </div>
       )}
@@ -1139,7 +1139,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
       >
         {messages.length > 0 && (olderState === 'idle' || olderState === 'loading') && (
           <div className="live-chat-older">
-            {olderState === 'loading' ? 'Reading what came before…' : (
+            {olderState === 'loading' ? t('Reading what came before…') : (
               <button type="button" className="live-chat-older-btn" onClick={() => void loadOlder()}>
                 {t("Earlier messages")}
               </button>
@@ -1156,7 +1156,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
           const author = entry.author;
           const profile = author ? profiles.get(author) : undefined;
           const name = profile?.display_name || profile?.name
-            || (author ? formatAddress(author) : 'Someone');
+            || (author ? formatAddress(author) : t('Someone'));
 
           const avatar = profile?.picture ? (
             <Pic src={profile.picture} className="live-chat-avatar" width={32} height={32} />
@@ -1387,7 +1387,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
           className="btn btn-primary live-chat-send-btn"
           disabled={!isLoggedIn || disabled || sending || !input.trim()}
         >
-          Send
+          {t("Send")}
         </button>
         </div>
         <div className="live-chat-tools">
@@ -1475,7 +1475,7 @@ const LiveChatPanel: React.FC<LiveChatPanelProps> = ({ address, relayHint, disab
             disabled={!isLoggedIn || disabled || sending}
             title={t("Send a GIF")}
           >
-            GIF
+            {t("GIF")}
           </button>
           {showGifPicker && gifPicker.render(
             <div className="live-chat-emoji-popup" ref={gifPicker.popupRef} style={gifPicker.style}>

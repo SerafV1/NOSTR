@@ -61,7 +61,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
   onMarkRead,
   initialRecipient
 }) => {
-  usePageMeta({ title: 'Messages', noindex: true });
+  usePageMeta({ title: t('Messages'), noindex: true });
   const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [profiles, setProfiles] = useState<Record<string, UserProfile>>({});
   const [loading, setLoading] = useState(true);
@@ -247,7 +247,7 @@ const MessagesPage: React.FC<MessagesPageProps> = ({
         <div className="thread-header">
           <button className="thread-back-btn" onClick={() => setOpen(null)}>
             <span className="back-btn-arrow" aria-hidden="true">←</span>
-            Back
+            {t("Back")}
           </button>
 
           {alone ? (

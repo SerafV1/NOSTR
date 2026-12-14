@@ -52,11 +52,11 @@ interface SearchPageProps {
 type TabKey = 'feeds' | 'people' | 'media' | 'zaps' | 'topics';
 
 const TABS: { key: TabKey; label: string; icon: string }[] = [
-  { key: 'feeds', label: 'Feeds', icon: '📰' },
-  { key: 'people', label: 'People', icon: '👤' },
-  { key: 'media', label: 'Media', icon: '🖼️' },
-  { key: 'zaps', label: 'Zaps', icon: '⚡' },
-  { key: 'topics', label: 'Topics', icon: '#' }
+  { key: 'feeds', label: t('Feeds'), icon: '📰' },
+  { key: 'people', label: t('People'), icon: '👤' },
+  { key: 'media', label: t('Media'), icon: '🖼️' },
+  { key: 'zaps', label: t('Zaps'), icon: '⚡' },
+  { key: 'topics', label: t('Topics'), icon: '#' }
 ];
 
 type ZappedNote = NostrEventSigned & { zapSats: number };
@@ -67,7 +67,7 @@ const hasMedia = (content: string) =>
   extractEmbeds(content).length > 0;
 
 const SearchPage: React.FC<SearchPageProps> = ({ relaysConnected, onNavigateToProfile, onNavigateToNote, initialTopic, topicNavKey }) => {
-  usePageMeta({ title: 'Search', noindex: true });
+  usePageMeta({ title: t('Search'), noindex: true });
   const [query, setQuery] = useState('');
   const [searchedQuery, setSearchedQuery] = useState('');
   const [activeTab, setActiveTab] = useState<TabKey>('feeds');

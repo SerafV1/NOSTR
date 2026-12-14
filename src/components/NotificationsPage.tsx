@@ -200,7 +200,7 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
   onNavigateToStream,
   onMarkRead
 }) => {
-  usePageMeta({ title: 'Notifications', noindex: true });
+  usePageMeta({ title: t('Notifications'), noindex: true });
   const [notifications, setNotifications] = useState<NostrNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [profiles, setProfiles] = useState<Record<string, UserProfile>>({});
@@ -695,10 +695,10 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     // Not about anything of yours: said as what it is
                     <span className="notification-thread-label">
                       {notification.type === 'reaction'
-                        ? "reacted to someone else's note in a thread you are in"
+                        ? t("reacted to someone else's note in a thread you are in")
                         : notification.type === 'repost'
-                          ? "reposted someone else's note in a thread you are in"
-                          : 'replied to someone else in a thread you are in'}
+                          ? t("reposted someone else's note in a thread you are in")
+                          : t('replied to someone else in a thread you are in')}
                     </span>
                   ) : (
                     <>

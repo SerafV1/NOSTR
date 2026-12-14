@@ -453,7 +453,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
   };
 
   const qualityLabel = currentLevel === -1
-    ? 'Auto'
+    ? t('Auto')
     : levels.find(l => l.index === currentLevel)?.label ?? 'Auto';
 
   if (!src) {
@@ -541,14 +541,14 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
                   className={menu === 'quality' ? 'active' : ''}
                   onClick={() => setMenu('quality')}
                 >
-                  Quality
+                  {t("Quality")}
                 </button>
                 <button
                   type="button"
                   className={menu === 'speed' ? 'active' : ''}
                   onClick={() => setMenu('speed')}
                 >
-                  Speed
+                  {t("Speed")}
                 </button>
               </div>
 
@@ -561,7 +561,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
                         className={currentLevel === -1 ? 'chosen' : ''}
                         onClick={() => chooseQuality(-1)}
                       >
-                        Auto
+                        {t("Auto")}
                       </button>
                       {[...levels].reverse().map(level => (
                         <button
@@ -589,7 +589,7 @@ const LiveVideoPlayer: React.FC<LiveVideoPlayerProps> = ({ src, className, onMin
                       className={speed === rate ? 'chosen' : ''}
                       onClick={() => chooseSpeed(rate)}
                     >
-                      {rate === 1 ? 'Normal' : `${rate}×`}
+                      {rate === 1 ? t('Normal') : `${rate}×`}
                     </button>
                   ))}
                 </div>

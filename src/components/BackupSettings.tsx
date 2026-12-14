@@ -283,7 +283,7 @@ const BackupSettings: React.FC = () => {
             onClick={() => saveParts(['profile', 'follows', 'muted', 'relays'], 'account')}
             disabled={busy !== null}
           >
-            {busy === 'saving' ? 'Reading…' : '⬇ Export'}
+            {busy === 'saving' ? t('Reading…') : '⬇ Export'}
           </button>
           <button
             className="btn btn-secondary btn-small"
@@ -354,10 +354,10 @@ const BackupSettings: React.FC = () => {
 
           <div className="relay-actions">
             <button className="btn btn-primary" onClick={handleRestore} disabled={busy !== null}>
-              {busy === 'restoring' ? 'Restoring…' : 'Restore'}
+              {busy === 'restoring' ? t('Restoring…') : t('Restore')}
             </button>
             <button className="btn btn-secondary" onClick={() => setFile(null)} disabled={busy !== null}>
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </div>
@@ -380,7 +380,7 @@ const BackupSettings: React.FC = () => {
               {status.text.charAt(0).toUpperCase() + status.text.slice(1)}
             </p>
             <button className="btn btn-primary btn-small" onClick={() => setStatus(null)} autoFocus>
-              OK
+              {t("OK")}
             </button>
           </div>
         </div>

@@ -313,7 +313,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
             className="groups-join-btn"
             onClick={() => { setInviting(inviting === null ? '' : null); setPicked(null); }}
           >
-            {inviting === null ? 'Invite' : 'Close'}
+            {inviting === null ? t('Invite') : t('Close')}
           </button>
           <button
             type="button"
@@ -328,7 +328,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
               onLeft?.();
             }}
           >
-            Leave
+            {t("Leave")}
           </button>
         </div>
       </header>
@@ -516,7 +516,7 @@ const CommunityRoom: React.FC<CommunityRoomProps> = ({
                 setShowGifs(true);
               }}
             >
-              GIF
+              {t("GIF")}
             </button>
             {showGifs && gifs.render(
               <div className="groups-picker-popup" ref={gifs.popupRef} style={gifs.style}>

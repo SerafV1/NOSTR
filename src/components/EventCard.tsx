@@ -928,9 +928,9 @@ const EventCardBody: React.FC<EventCardProps> = ({
           return (
             <div className="poll-display">
               <div className="poll-display-options">
-                {event.tags.filter(t => t[0] === 'option').map((t) => {
-                  const optionId = t[1];
-                  const label = t[2];
+                {event.tags.filter(tag => tag[0] === 'option').map((tag) => {
+                  const optionId = tag[1];
+                  const label = tag[2];
 
                   if (showResults) {
                     const count = counts[optionId] || 0;
@@ -956,7 +956,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
                       disabled={votingOption !== null}
                       onClick={(e) => { e.stopPropagation(); handleVote(optionId); }}
                     >
-                      {votingOption === optionId ? 'Voting…' : label}
+                      {votingOption === optionId ? t('Voting…') : label}
                     </button>
                   );
                 })}
@@ -1171,7 +1171,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
                 className="reply-option"
                 onClick={handleRepost}
               >
-                <RepostIcon className="reply-option-icon" /> Repost
+                <RepostIcon className="reply-option-icon" /> {t("Repost")}
               </button>
               <button
                 className="reply-option"
@@ -1258,7 +1258,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
 
       {composeMode && (
         <ComposeModal
-          title={composeMode === 'reply' ? 'Reply' : 'Quote'}
+          title={composeMode === 'reply' ? t('Reply') : t('Quote')}
           replyTo={composeMode === 'reply' ? event.id : undefined}
           quoteNoteId={composeMode === 'quote' ? event.id : undefined}
           context={{ authorName: displayName, authorPicture: displayPicture, content: noteContent }}

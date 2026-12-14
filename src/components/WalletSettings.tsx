@@ -148,7 +148,7 @@ const WalletSettings: React.FC = () => {
               </div>
             </div>
             <button type="button" className="wallet-disconnect" onClick={disconnect}>
-              Disconnect
+              {t("Disconnect")}
             </button>
           </div>
 

@@ -213,7 +213,7 @@ const InlineLiveStream: React.FC<InlineLiveStreamProps> = ({ naddr, href }) => {
           </button>
         )}
         <span className={`inline-stream-status inline-stream-status-${stream.status}`}>
-          {stream.status === 'live' ? 'LIVE' : stream.status === 'planned' ? 'PLANNED' : 'ENDED'}
+          {stream.status === 'live' ? t('LIVE') : stream.status === 'planned' ? t('PLANNED') : t('ENDED')}
         </span>
         {stream.status === 'live' && stream.currentParticipants !== undefined && (
           <span className="inline-stream-viewers">👁 {stream.currentParticipants.toLocaleString()}</span>

@@ -140,7 +140,7 @@ const SupportersPage: React.FC<{ relaysConnected: boolean; onNavigateToProfile: 
             setTimeout(() => { load().catch(() => {}); }, 4000);
           }}
         >
-          <ZapIcon /> Tip RAZR
+          <ZapIcon /> {t("Tip RAZR")}
         </ZapButton>
         {thanks !== null && <p className="supporters-thanks">Thank you for the {thanks.toLocaleString()} sats! ⚡</p>}
         <div className="supporters-stats">

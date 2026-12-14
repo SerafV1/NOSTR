@@ -1027,7 +1027,7 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                         className="btn btn-primary btn-small"
                         disabled={!newFeedHashtag.trim()}
                       >
-                        Add
+                        {t("Add")}
                       </button>
                     </form>
                   ) : (
@@ -1070,13 +1070,13 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
               className={`feed-tab ${contentTab === 'posts' ? 'active' : ''}`}
               onClick={() => setContentTab('posts')}
             >
-              Posts
+              {t("Posts")}
             </button>
             <button
               className={`feed-tab ${contentTab === 'replies' ? 'active' : ''}`}
               onClick={() => setContentTab('replies')}
             >
-              Replies
+              {t("Replies")}
             </button>
           </div>
 

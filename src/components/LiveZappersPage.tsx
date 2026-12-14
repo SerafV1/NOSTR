@@ -32,7 +32,7 @@ const LiveZappersPage: React.FC<LiveZappersPageProps> = ({
   relaysConnected,
   onNavigateToProfile
 }) => {
-  usePageMeta({ title: 'Zappers', noindex: true });
+  usePageMeta({ title: t('Zappers'), noindex: true });
   // Left running in OBS for days at a time, so it picks up a new build on
   // its own rather than showing yesterday's code until somebody refreshes
   useReloadOnNewBuild();
@@ -129,7 +129,7 @@ const LiveZappersPage: React.FC<LiveZappersPageProps> = ({
                 checked={transparent}
                 onChange={(e) => choose({ transparent: e.target.checked, bold, top })}
               />
-              Transparent
+              {t("Transparent")}
             </label>
             <label>
               <input
@@ -137,10 +137,10 @@ const LiveZappersPage: React.FC<LiveZappersPageProps> = ({
                 checked={bold}
                 onChange={(e) => choose({ transparent, bold: e.target.checked, top })}
               />
-              Bold
+              {t("Bold")}
             </label>
             <label title={t("How many zappers to list")}>
-              Top
+              {t("Top")}
               <select
                 className="live-zappers-count"
                 value={top}

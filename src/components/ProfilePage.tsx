@@ -747,7 +747,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                       recipientPicture={profile.picture}
                       triggerClassName="btn btn-secondary btn-small btn-with-icon"
                     >
-                      <ZapIcon /> Zap
+                      <ZapIcon /> {t("Zap")}
                     </ZapButton>
                   )}
                   {onNavigateToMessages && (
@@ -755,7 +755,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                       className="btn btn-secondary btn-small btn-with-icon"
                       onClick={() => onNavigateToMessages(pubkey)}
                     >
-                      <MessageIcon /> Message
+                      <MessageIcon /> {t("Message")}
                     </button>
                   )}
                 </div>
@@ -922,25 +922,25 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                 className={`feed-tab ${contentTab === 'posts' ? 'active' : ''}`}
                 onClick={() => setContentTab('posts')}
               >
-                Posts
+                {t("Posts")}
               </button>
               <button
                 className={`feed-tab ${contentTab === 'articles' ? 'active' : ''}`}
                 onClick={() => setContentTab('articles')}
               >
-                Articles
+                {t("Articles")}
               </button>
               <button
                 className={`feed-tab ${contentTab === 'replies' ? 'active' : ''}`}
                 onClick={() => setContentTab('replies')}
               >
-                Replies
+                {t("Replies")}
               </button>
               <button
                 className={`feed-tab ${contentTab === 'media' ? 'active' : ''}`}
                 onClick={() => setContentTab('media')}
               >
-                Media
+                {t("Media")}
               </button>
               {/* Only your own: a server lists what it holds for an account,
                   and nobody else's files are yours to fetch or take away */}
@@ -949,34 +949,34 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                   className={`feed-tab ${contentTab === 'uploads' ? 'active' : ''}`}
                   onClick={() => setContentTab('uploads')}
                 >
-                  Uploads
+                  {t("Uploads")}
                 </button>
               )}
               <button
                 className={`feed-tab ${contentTab === 'zaps' ? 'active' : ''}`}
                 onClick={() => setContentTab('zaps')}
               >
-                Zaps
+                {t("Zaps")}
               </button>
               {isOwnProfile && (
                 <button
                   className={`feed-tab ${contentTab === 'bookmarks' ? 'active' : ''}`}
                   onClick={() => setContentTab('bookmarks')}
                 >
-                  Bookmarks
+                  {t("Bookmarks")}
                 </button>
               )}
               <button
                 className={`feed-tab ${contentTab === 'following' ? 'active' : ''}`}
                 onClick={() => setContentTab('following')}
               >
-                Following
+                {t("Following")}
               </button>
               <button
                 className={`feed-tab ${contentTab === 'followers' ? 'active' : ''}`}
                 onClick={() => setContentTab('followers')}
               >
-                Followers
+                {t("Followers")}
               </button>
             </div>
 
@@ -989,7 +989,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
             {(contentTab === 'posts' || contentTab === 'replies') && (
               timelineItems.length === 0 ? (
                 <div className="empty-state">
-                  <p>{contentTab === 'replies' ? 'No replies yet' : 'No notes yet'}</p>
+                  <p>{contentTab === 'replies' ? t('No replies yet') : t('No notes yet')}</p>
                 </div>
               ) : (
                 <div className="events-list">
@@ -1142,7 +1142,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
                       <div key={zap.id} className="sent-zap-item">
                         <div className="sent-zap-header">
                           <span className={`zap-direction zap-direction-${zap.direction}`}>
-                            {zap.direction === 'sent' ? 'Sent to' : 'Received from'}
+                            {zap.direction === 'sent' ? t('Sent to') : t('Received from')}
                           </span>
                           <button
                             type="button"
