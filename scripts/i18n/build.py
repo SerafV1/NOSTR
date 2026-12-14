@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 keys = json.load(open(os.path.join(ROOT, 'src/i18n/keys.json')))
 asked = set(keys)
 for name in sorted(os.listdir(HERE)):
-    if not name.endswith('.json'):
+    if not name.endswith('.json') or name == 'order.json':
         continue
     lang = name[:-5]
     table = json.load(open(os.path.join(HERE, name)))
