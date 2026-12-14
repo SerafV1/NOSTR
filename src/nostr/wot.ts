@@ -37,9 +37,10 @@ const KEEP_AT_MOST = 15000;
 type Stored = { at: number; follows: number; packed: string; reference?: boolean };
 const PREFIX = 12;
 
-// Versioned: scores kept before the known network stood in were all 0 for a
-// new account, and would have stood for half a day
-const keyFor = (pubkey: string) => `wot2_${pubkey}`;
+// Versioned: scores kept before were all 0 for some — worked out before the
+// relays were up, or before the known network stood in — and would have
+// stood for half a day
+const keyFor = (pubkey: string) => `wot3_${pubkey}`;
 
 let scores: Map<string, number> | null = null;
 let scoresOwner = '';
@@ -63,11 +64,18 @@ function loadStored(owner: string): boolean {
 }
 
 async function compute(owner: string): Promise<void> {
+  // Asked as the page opens, before any relay is up, every follow list came
+  // back empty: the score was 0 for everyone, and kept for half a day
+  for (let waited = 0; getRelayPool().getConnectedRelayCount() === 0 && waited < 20000; waited += 500) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
   const own = await NostrCore.fetchFollowedAccounts();
   const reference = own.length < OWN_NETWORK_FROM;
   const follows = reference ? await referenceFollows(pk => NostrCore.fetchFollowingList(pk)) : own;
   const counted = new Map<string, number>();
-  if (follows.length > 0) {
+  // Nobody to judge by — the relays did not answer — is not a score of 0
+  if (follows.length === 0) return;
+  {
     const latest = new Map<string, NostrEventSigned>();
     for (let i = 0; i < follows.length && i < 1000; i += 150) {
       const lists = await getRelayPool()
@@ -78,6 +86,9 @@ async function compute(owner: string): Promise<void> {
         if (!held || (held.created_at || 0) < (list.created_at || 0)) latest.set(list.pubkey, list);
       }
     }
+    // Nothing came back: an answer about the relays, not about anybody.
+    // Nothing is kept, and the next page to ask works it out again.
+    if (latest.size === 0) return;
     for (const list of latest.values()) {
       const named = new Set(list.tags.filter(t => t[0] === 'p' && /^[0-9a-f]{64}$/.test(t[1])).map(t => t[1]));
       for (const pubkey of named) counted.set(pubkey, (counted.get(pubkey) || 0) + 1);
