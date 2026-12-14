@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { nip19 } from 'nostr-tools';
 import { isQuoteOf, directParentId, targetOfResponse } from '../utils/threads';
-import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings } from './botMute';
+import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings, worthLookingAt, isReplyFlood, hideAs } from './botMute';
 import { NostrCrypto, CredentialManager, ExtensionManager } from './crypto';
 import { getRelayPool, RelayPool, DEFAULT_RELAYS, restRelay, isRelayResting } from './relay';
 import { replyTags } from './replyTags';
@@ -792,9 +792,32 @@ export class NostrCore {
       if (noteSpamEvent(event, follows)) {
         found = true;
         this.queueBotForMuteList(event.pubkey);
+      } else if (worthLookingAt(event, follows)) {
+        void this.lookForReplyFlood(event.pubkey);
       }
     }
     if (found) this.announceMutes();
+  }
+
+  /** One look at an account's latest notes, for the reply bots the words do not give away */
+  private static async lookForReplyFlood(pubkey: string): Promise<void> {
+    try {
+      const notes = await getRelayPool().fetchEvents([
+        { kinds: [EVENT_KINDS.TEXT_NOTE], authors: [pubkey], limit: 20 }
+      ]);
+      const seen = new Set<string>();
+      const latest = notes
+        .filter(n => !seen.has(n.id) && seen.add(n.id))
+        .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))
+        .slice(0, 20);
+      const why = isReplyFlood(latest);
+      if (why && hideAs(pubkey, why)) {
+        this.announceMutes();
+        this.queueBotForMuteList(pubkey);
+      }
+    } catch {
+      // Not looked at this time; it stays as it is
+    }
   }
 
   /**

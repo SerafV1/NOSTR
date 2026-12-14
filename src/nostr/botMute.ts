@@ -170,6 +170,57 @@ export function noteSpamEvent(event: NostrEventSigned, follows: () => string[]):
   return true;
 }
 
+/**
+ * A reply or mention with a link that the rules above let through, from
+ * someone not followed and not yet looked at: worth a look at what else
+ * the account has been saying.
+ */
+const lookedAt = new Set<string>();
+export function worthLookingAt(event: NostrEventSigned, follows: () => string[]): boolean {
+  const settings = readBotSettings();
+  if (!settings.enabled || !settings.spam) return false;
+  const author = event.pubkey;
+  if (lookedAt.has(author) || author in settings.hidden || settings.allowed.includes(author)) return false;
+  if (author === CredentialManager.getPublicKey()) return false;
+  if (event.kind !== 1 && event.kind !== 1111) return false;
+  if (!LINK.test(event.content || '')) return false;
+  if (!event.tags.some(t => t[0] === 'e')) return false;
+  if (follows().includes(author)) return false;
+  lookedAt.add(author);
+  return true;
+}
+
+/**
+ * Whether these, an account's latest notes, are a reply bot at work: the
+ * same link under one stranger's note after another. Measured on one that
+ * got through: thirty notes in twenty-four minutes, every one a reply with
+ * a link, each to somebody else, from a handful of templates. A person who
+ * shares a link in a few replies is nowhere near this.
+ */
+export function isReplyFlood(notes: NostrEventSigned[]): string | null {
+  const linkReplies = notes.filter(n =>
+    n.tags.some(t => t[0] === 'e') && LINK.test(n.content || ''));
+  if (linkReplies.length < 8) return null;
+  const times = linkReplies.map(n => n.created_at || 0);
+  const spanHours = (Math.max(...times) - Math.min(...times)) / 3600;
+  if (spanHours > 6) return null;
+  const people = new Set(linkReplies.flatMap(n => n.tags.filter(t => t[0] === 'p').map(t => t[1])));
+  if (people.size < 5) return null;
+  return `reply bot: ${linkReplies.length} link replies in ${spanHours < 1 ? 'under an hour' : `${Math.round(spanHours)}h`}`;
+}
+
+/** Hide this account for the reason given. True when it was not hidden already. */
+export function hideAs(pubkey: string, why: string): boolean {
+  const settings = readBotSettings();
+  if (pubkey in settings.hidden || settings.allowed.includes(pubkey)) return false;
+  writeBotSettings({
+    ...settings,
+    hidden: { ...settings.hidden, [pubkey]: '' },
+    why: { ...(settings.why || {}), [pubkey]: why }
+  });
+  return true;
+}
+
 export function setBotMuting(changes: Partial<Pick<BotSettings, 'enabled' | 'byName' | 'spam' | 'publish'>>): void {
   writeBotSettings({ ...readBotSettings(), ...changes });
 }
