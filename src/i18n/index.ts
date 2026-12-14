@@ -10,13 +10,6 @@
  * ordinary function — usable in components, helpers and notices alike —
  * rather than a hook.
  */
-import de from './de';
-import es from './es';
-import fr from './fr';
-import pt from './pt';
-import ru from './ru';
-import uk from './uk';
-import zh from './zh';
 
 export type Lang = 'en' | 'de' | 'es' | 'fr' | 'pt' | 'ru' | 'uk' | 'zh';
 
@@ -31,7 +24,33 @@ export const LANGUAGES: { code: Lang; name: string }[] = [
   { code: 'zh', name: '中文' }
 ];
 
-const TABLES: Record<Lang, Record<string, string>> = { en: {}, de, es, fr, pt, ru, uk, zh };
+/**
+ * Each language is its own small file, fetched when it is chosen — seven of
+ * them in the main bundle was a few hundred kilobytes everybody paid for to
+ * read one.
+ */
+const LOADERS: Record<Exclude<Lang, 'en'>, () => Promise<{ default: Record<string, string> }>> = {
+  de: () => import('./de'),
+  es: () => import('./es'),
+  fr: () => import('./fr'),
+  pt: () => import('./pt'),
+  ru: () => import('./ru'),
+  uk: () => import('./uk'),
+  zh: () => import('./zh')
+};
+const TABLES: Partial<Record<Lang, Record<string, string>>> = { en: {} };
+const KNOWN = new Set<string>(LANGUAGES.map(l => l.code));
+
+/** Fetch a language's table, once */
+export async function loadLanguage(lang: Lang): Promise<void> {
+  if (TABLES[lang]) return;
+  try {
+    TABLES[lang] = (await LOADERS[lang as Exclude<Lang, 'en'>]()).default;
+  } catch {
+    // Offline or missing: English, which is always there
+    TABLES[lang] = {};
+  }
+}
 
 const STORE = 'razr_language';
 
@@ -40,7 +59,7 @@ function fromBrowser(): Lang {
   const wanted = typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : [];
   for (const tag of wanted) {
     const code = (tag || '').toLowerCase().split('-')[0] as Lang;
-    if (code in TABLES) return code;
+    if (KNOWN.has(code)) return code;
   }
   return 'en';
 }
@@ -48,7 +67,7 @@ function fromBrowser(): Lang {
 let current: Lang = (() => {
   try {
     const stored = localStorage.getItem(STORE) as Lang | null;
-    if (stored && stored in TABLES) return stored;
+    if (stored && KNOWN.has(stored)) return stored;
   } catch {
     // Unreadable storage: the browser's language, then
   }
@@ -59,8 +78,9 @@ const listeners = new Set<(lang: Lang) => void>();
 
 export const getLanguage = (): Lang => current;
 
-export function setLanguage(lang: Lang): void {
-  if (!(lang in TABLES) || lang === current) return;
+export async function setLanguage(lang: Lang): Promise<void> {
+  if (!KNOWN.has(lang) || lang === current) return;
+  await loadLanguage(lang);
   current = lang;
   try {
     localStorage.setItem(STORE, lang);
@@ -80,7 +100,7 @@ export function onLanguage(listener: (lang: Lang) => void): () => void {
  * The text in the current language. `{name}` in it is filled from `vars`.
  */
 export function t(english: string, vars?: Record<string, string | number>): string {
-  const text = TABLES[current][english] || english;
+  const text = TABLES[current]?.[english] || english;
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (whole, key) => (key in vars ? String(vars[key]) : whole));
 }

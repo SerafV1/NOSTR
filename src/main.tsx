@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import App from './App.tsx'
-import { getLanguage, onLanguage } from './i18n'
+import { getLanguage, onLanguage, loadLanguage } from './i18n'
 import { watchPictures } from './utils/pictureBudget'
 import { watchMemory } from './utils/memoryTrail'
 
@@ -24,11 +24,13 @@ function InLanguage() {
   return <App key={lang} />
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+// The chosen language's table is in before the first frame, so the page
+// does not appear in English and then change
+void loadLanguage(getLanguage()).then(() => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <InLanguage />
     </BrowserRouter>
     <Analytics />
   </React.StrictMode>,
-)
+))

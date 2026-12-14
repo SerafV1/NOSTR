@@ -38,7 +38,7 @@ import {
   quoteRefRegex
 } from '../utils/media';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { t } from '../i18n';
+import { t, getLanguage } from '../i18n';
 
 interface NotificationsPageProps {
   pubkey: string;
@@ -704,7 +704,7 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
                     <>
                       {t(meta.verb)}
                       {(notification.type === 'reaction' || notification.type === 'repost')
-                        ? ` ${t(describeTarget(targetOf(notification), 'your note').noun)}`
+                        ? `${getLanguage() === 'zh' ? '' : ' '}${t(describeTarget(targetOf(notification), 'your note').noun)}`
                         : ''}
                     </>
                   )}
