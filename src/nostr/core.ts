@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { nip19 } from 'nostr-tools';
 import { isQuoteOf, directParentId, targetOfResponse } from '../utils/threads';
-import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings, worthLookingAt, isReplyFlood, hideAs, startChecking, doneChecking } from './botMute';
+import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings, worthLookingAt, isReplyFlood, hideAs, startChecking, doneChecking, lookAgainLater } from './botMute';
 import { NostrCrypto, CredentialManager, ExtensionManager } from './crypto';
 import { getRelayPool, RelayPool, DEFAULT_RELAYS, restRelay, isRelayResting } from './relay';
 import { replyTags } from './replyTags';
@@ -26,6 +26,68 @@ export class NostrCore {
   /**
    * Create and publish a text note
    */
+  /**
+   * Which of these events their own authors have since deleted (NIP-09).
+   * Only a deletion signed by the event's author counts.
+   */
+  static async fetchDeletedIds(events: NostrEventSigned[]): Promise<Set<string>> {
+    const deleted = new Set<string>();
+    const authorOf = new Map(events.map(e => [e.id, e.pubkey]));
+    const ids = [...authorOf.keys()];
+    for (let i = 0; i < ids.length; i += 200) {
+      try {
+        const deletions = await getRelayPool().fetchEvents([
+          { kinds: [EVENT_KINDS.DELETION], '#e': ids.slice(i, i + 200) }
+        ], true);
+        for (const deletion of deletions) {
+          for (const tag of deletion.tags) {
+            if (tag[0] === 'e' && authorOf.get(tag[1]) === deletion.pubkey) deleted.add(tag[1]);
+          }
+        }
+      } catch {
+        // Unknown this time; shown as before
+      }
+    }
+    return deleted;
+  }
+
+  /**
+   * The notes and articles a text points at with nostr:note1/nevent1/naddr1,
+   * with whoever wrote each — from the reference itself where it says, from
+   * memory, or from the relays.
+   */
+  private static async quotedIn(content: string): Promise<{ ref: string; author?: string; relay?: string }[]> {
+    const found: { ref: string; author?: string; relay?: string }[] = [];
+    for (const match of content.matchAll(/nostr:((?:note|nevent|naddr)1[02-9ac-hj-np-z]+)/g)) {
+      try {
+        const decoded = nip19.decode(match[1]);
+        if (decoded.type === 'note') {
+          found.push({ ref: decoded.data as string });
+        } else if (decoded.type === 'nevent') {
+          const data = decoded.data as { id: string; author?: string; relays?: string[] };
+          found.push({ ref: data.id, author: data.author, relay: data.relays?.[0] });
+        } else if (decoded.type === 'naddr') {
+          const data = decoded.data as { kind: number; pubkey: string; identifier: string; relays?: string[] };
+          found.push({ ref: `${data.kind}:${data.pubkey}:${data.identifier}`, author: data.pubkey, relay: data.relays?.[0] });
+        }
+      } catch {
+        // Not a reference after all
+      }
+    }
+    const unknown = found.filter(q => !q.author && !q.ref.includes(':'));
+    for (const quote of unknown) quote.author = EventCache.getEvent(quote.ref)?.pubkey;
+    const stillUnknown = unknown.filter(q => !q.author).map(q => q.ref);
+    if (stillUnknown.length > 0) {
+      try {
+        const events = await this.fetchEventsByIds(stillUnknown);
+        for (const quote of unknown) quote.author = quote.author || events.get(quote.ref)?.pubkey;
+      } catch {
+        // Tagged without an author; the quote still points at the note
+      }
+    }
+    return found;
+  }
+
   static async publishNote(
     content: string,
     replyTo?: string,
@@ -69,6 +131,20 @@ export class NostrCore {
       // Whoever the reply already names is not named twice
       if (!replyPeople.has(pubkey)) tags.push(['p', pubkey]);
     });
+
+    // A note quoted in the text is tagged as quoted (NIP-18 `q`), and its
+    // author named, so they hear of it. Only the link used to go in: the
+    // quote carried no tags at all, so no relay could deliver it to the
+    // author and no client could tell them — RAZR's own account included.
+    const named = new Set(tags.filter(t => t[0] === 'p').map(t => t[1]));
+    for (const quote of await this.quotedIn(content)) {
+      if (tags.some(t => t[0] === 'q' && t[1] === quote.ref)) continue;
+      tags.push(quote.author ? ['q', quote.ref, quote.relay || '', quote.author] : ['q', quote.ref, quote.relay || '']);
+      if (quote.author && !named.has(quote.author) && quote.author !== CredentialManager.getPublicKey()) {
+        tags.push(['p', quote.author]);
+        named.add(quote.author);
+      }
+    }
 
     const event: NostrEvent = {
       kind: asComment ? EVENT_KINDS.COMMENT : EVENT_KINDS.TEXT_NOTE,
@@ -801,19 +877,32 @@ export class NostrCore {
 
   /** One look at an account's latest notes, for the reply bots the words do not give away */
   private static async lookForReplyFlood(pubkey: string): Promise<void> {
+    let keepChecking = false;
     startChecking(pubkey);
     // Off screen while being looked at, so a bot is not seen for the few
     // seconds the look takes
     this.announceMutes();
     try {
+      // Every relay heard out: the first to answer may hold only a few of
+      // them, and a few is not enough to tell a bot by
       const notes = await getRelayPool().fetchEvents([
         { kinds: [EVENT_KINDS.TEXT_NOTE], authors: [pubkey], limit: 20 }
-      ]);
+      ], true);
       const seen = new Set<string>();
       const latest = notes
         .filter(n => !seen.has(n.id) && seen.add(n.id))
         .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))
         .slice(0, 20);
+      // Nothing came back — asked before the relays were up, as the notes
+      // kept from last time are — which says nothing about the account, so
+      // it is looked at again the next time it turns up
+      if (latest.length === 0) {
+        lookAgainLater(pubkey);
+        // Still unknown, so still kept off screen until it is looked at again
+        // — which the next fetch of notifications or replies brings about
+        keepChecking = true;
+        return;
+      }
       const why = isReplyFlood(latest);
       if (why && hideAs(pubkey, why)) {
         this.announceMutes();
@@ -822,7 +911,7 @@ export class NostrCore {
     } catch {
       // Not looked at this time; it stays as it is
     } finally {
-      doneChecking(pubkey);
+      if (!keepChecking) doneChecking(pubkey);
       this.announceMutes();
     }
   }

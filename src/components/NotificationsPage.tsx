@@ -249,6 +249,27 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
   const [muteTick, setMuteTick] = useState(0);
   useEffect(() => NostrCore.onMutesChanged(() => setMuteTick(n => n + 1)), []);
 
+  /**
+   * Notifications whose events their authors have since deleted. A note
+   * deleted after it reached you went on being a notification here for as
+   * long as it was kept, while the relays no longer had it to open.
+   */
+  const [deleted, setDeleted] = useState<Set<string>>(new Set());
+  const checkedForDeletion = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!relaysConnected) return;
+    const fresh = notifications.map(n => n.event).filter(e => !checkedForDeletion.current.has(e.id));
+    if (fresh.length === 0) return;
+    const timer = setTimeout(() => {
+      // Marked once actually asked, not when a quick change cancelled it
+      fresh.forEach(e => checkedForDeletion.current.add(e.id));
+      NostrCore.fetchDeletedIds(fresh).then(found => {
+        if (found.size > 0) setDeleted(prev => new Set([...prev, ...found]));
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [notifications, relaysConnected]);
+
   const shown = useMemo(
     () => {
       // Replies found to be other people answering each other are judged
@@ -256,11 +277,12 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
       // already on screen — so they are taken out here too
       const heard = dropThreadChatter(pubkey, dropMuted(notifications))
         // Being looked at for a bot right now: shown once it is cleared
-        .filter(n => !isBeingChecked(notificationActor(n.event)));
+        .filter(n => !isBeingChecked(notificationActor(n.event)))
+        .filter(n => !deleted.has(n.event.id));
       return followsOnly ? dropStrangers(heard, follows) : heard;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notifications, followsOnly, follows, muteTick, includeThreads]
+    [notifications, followsOnly, follows, muteTick, includeThreads, deleted]
   );
 
   /**

@@ -200,6 +200,9 @@ export function worthLookingAt(event: NostrEventSigned, follows: () => string[])
   return true;
 }
 
+/** A look that found nothing to go on: allowed again */
+export const lookAgainLater = (pubkey: string): void => { lookedAt.delete(pubkey); };
+
 /** Accounts being looked at right now — kept off screen until the answer is in */
 const checking = new Set<string>();
 export const startChecking = (pubkey: string): void => { checking.add(pubkey); };
