@@ -10325,3 +10325,104 @@ body:has(.live-chat-dock) .inline-stream-playing.docked {
   font-size: 0.75rem;
   color: var(--text-secondary);
 }
+
+/* Home, following nobody yet: whom to follow */
+.follow-suggestions {
+  padding: var(--spacing-md) 0;
+}
+
+.follow-suggestions h3 {
+  margin: 0 0 var(--spacing-xs);
+}
+
+.follow-suggestions-lead {
+  color: var(--text-secondary);
+  margin: 0 0 var(--spacing-md);
+}
+
+.follow-suggestions-source {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--spacing-sm);
+}
+
+.follow-suggestions-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--light-bg);
+}
+
+.follow-suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.follow-suggestion:last-child {
+  border-bottom: none;
+}
+
+.follow-suggestion-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.follow-suggestion-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.follow-suggestion-avatar.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  font-weight: 700;
+}
+
+.follow-suggestion-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.follow-suggestion-about {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.follow-suggestions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.follow-suggestions-error {
+  color: var(--error-color);
+  margin-top: var(--spacing-sm);
+}

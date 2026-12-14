@@ -11,6 +11,7 @@ import { parseLiveEvent, encodeLiveNaddr, isAudioRoom, LiveStreamInfo } from '..
 import { noteFeedChange } from '../utils/feedTrail';
 import EventCard from './EventCard';
 import Pic from './Pic';
+import FollowSuggestions from './FollowSuggestions';
 import { isReplyEvent } from '../utils/threads';
 import { usePageMeta } from '../hooks/usePageMeta';
 
@@ -423,8 +424,9 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
   // which is why polling used to stall until you switched back.
   useEffect(() => {
     if (!relaysConnected) return;
-    // Home feed depends on knowing who you follow first (set by fetchFeed)
-    if (feedType === 'home' && hasFollows === null) return;
+    // Home feed depends on knowing who you follow first (set by fetchFeed),
+    // and following nobody it has nothing to listen for
+    if (feedType === 'home' && !hasFollows) return;
 
     const buildFilters = (since: number): NostrFilter[] => {
       const kinds = [EVENT_KINDS.TEXT_NOTE, EVENT_KINDS.POLL];
@@ -457,7 +459,7 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
       await NostrCore.fetchProfiles([event.pubkey]);
 
       // The global feed is people only — see NostrCore.keepPeople
-      if (feedType === 'global' || (feedType === 'home' && !hasFollows)) {
+      if (feedType === 'global') {
         if (!NostrCore.hasPersonProfile(event.pubkey) || NostrCore.looksMachineWritten(event.content)) return;
       }
 
@@ -603,7 +605,9 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
         } else if (followedRef.current.length > 0) {
           older = await NostrCore.fetchHomeFeed(followedRef.current, 50, undefined, until, true);
         } else {
-          older = await NostrCore.fetchGlobalFeed(50, undefined, until, true);
+          // Following nobody: a home feed has no history to reach for
+          older = [];
+          break;
         }
 
         if (older.length === 0) {
@@ -736,10 +740,11 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
         void NostrCore.connectOutboxRelays(followedAccounts);
 
         if (followedAccounts.length === 0) {
-          // No followed accounts, use global feed instead
+          // The home feed is the people you follow and nobody else. It used
+          // to fall back to the global feed here, and a new account met
+          // machines talking; suggestions of whom to follow stand there now.
           setHasFollows(false);
-          console.log('No followed accounts, showing global feed');
-          fetchedEvents = await NostrCore.fetchGlobalFeed(100);
+          fetchedEvents = [];
         } else {
           setHasFollows(true);
           // Fetch from followed accounts
@@ -759,9 +764,12 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
 
       // The global feed is people only, the cache included: a feed cached
       // before this was so still holds the machines' posts
-      if (feedType === 'global' || (feedType === 'home' && followedRef.current.length === 0)) {
+      if (feedType === 'global') {
         merged = merged.filter(e => NostrCore.hasPersonProfile(e.pubkey) && !NostrCore.looksMachineWritten(e.content));
       }
+      // Following nobody, a home feed has nothing in it — not even the
+      // global posts an earlier visit cached here
+      if (feedType === 'home' && followedRef.current.length === 0) merged = [];
 
       // A real home feed must only contain followed authors — drops global
       // posts cached earlier by the no-follows fallback
@@ -1043,12 +1051,19 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                 ? 'Global Feed'
                 : feedType === 'topic'
                   ? `#${activeTopic}`
-                  : hasFollows === false
-                    ? 'Global Feed (Follow accounts to build your home feed)'
-                    : 'Home Feed'}
+                  : 'Home Feed'}
             </h2>
           </div>
 
+          {feedType === 'home' && hasFollows === false ? (
+            // The people you follow and nobody else — following nobody, whom
+            // to follow, rather than the global feed it used to fall back to
+            <FollowSuggestions
+              onDone={() => { void fetchFeed(); }}
+              onBrowseGlobal={() => selectFeed('global')}
+              onNavigateToProfile={onNavigateToProfile}
+            />
+          ) : (<>
           <div className="feed-tabs">
             <button
               className={`feed-tab ${contentTab === 'posts' ? 'active' : ''}`}
@@ -1085,9 +1100,7 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
                     ? 'No public notes found'
                     : feedType === 'topic'
                       ? `No posts found for #${activeTopic}`
-                      : hasFollows === false
-                        ? 'Start by following some accounts to build your home feed'
-                        : 'No notes from accounts you follow'}
+                      : 'No notes from accounts you follow'}
               </p>
             </div>
           )}
@@ -1143,6 +1156,8 @@ const HomePage: React.FC<HomePageProps> = ({ relaysConnected, onNavigateToProfil
               );
             })}
           </div>
+
+          </>)}
 
           {timelineItems.length > 0 && (
             <div className="feed-end" ref={bottomRef}>
