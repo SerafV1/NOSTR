@@ -133,8 +133,35 @@ const LOOKALIKE = /[\u0370-\u03FF\u0400-\u04FF\u0530-\u058F\u13A0-\u13FF]/;
 const disguised = (text: string): boolean =>
   text.split(/[^\p{L}]+/u).some(word => /[A-Za-z]/.test(word) && LOOKALIKE.test(word));
 
-/** What the wallet-draining replies say, every one of them */
-const SCAM = /airdrop|giveaway|eligib|qualif|allocation|reward pool|claim your|wallet snapshot|distribution is live|verify your (wallet|on-chain)/i;
+/**
+ * What the wallet-draining replies say, every one of them — in the
+ * languages they turn up in. Only ever read together with a link, so a
+ * word on its own here is not enough to hide anybody.
+ */
+const SCAM_PHRASES = [
+  // English
+  'airdrop', 'giveaway', 'eligib', 'qualif', 'allocation', 'reward pool', 'claim your',
+  'wallet snapshot', 'distribution is live', 'verify your wallet', 'verify your on-chain',
+  // German
+  'belohnung', 'wallet verifizieren', 'wallet bestätigen', 'jetzt beanspruchen', 'berechtigt',
+  'gratis-token', 'kostenlose token',
+  // Spanish
+  'recompensa', 'reclama tu', 'reclamar tu', 'verifica tu billetera', 'verifica tu cartera',
+  'elegible', 'sorteo',
+  // French
+  'récompense', 'réclamez', 'réclamer votre', 'vérifiez votre portefeuille', 'éligible', 'distribution gratuite',
+  // Portuguese
+  'resgate', 'resgatar', 'verifique sua carteira', 'elegível', 'sorteio', 'recompensas',
+  // Russian
+  'аирдроп', 'эирдроп', 'раздача', 'вознаграждение', 'получите награду', 'проверьте кошелек',
+  'проверьте кошелёк', 'бесплатные токены',
+  // Ukrainian
+  'аірдроп', 'ейрдроп', 'роздача', 'винагорода', 'отримайте нагороду', 'перевірте гаманець',
+  'безкоштовні токени',
+  // Chinese
+  '空投', '领取', '奖励', '钱包验证', '验证钱包', '免费领取', '资格', '点开即可查看'
+];
+const SCAM = new RegExp(SCAM_PHRASES.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
 
 /**
  * A reply or mention with a link that is spam: from an account with no
