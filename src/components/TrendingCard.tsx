@@ -6,6 +6,7 @@ import { formatAddress } from '../utils/helpers';
 import { t, tn } from '../i18n';
 import Pic from './Pic';
 import EmojiText from './EmojiText';
+import { customEmojiMap } from '../utils/customEmoji';
 
 /** A note's text as one short line: no links, no references */
 const snippet = (content: string): string =>
@@ -75,7 +76,9 @@ const TrendingCard: React.FC<{
                       : <span className="trending-avatar placeholder">{name.charAt(0).toUpperCase()}</span>}
                     <span className="trending-name"><EmojiText text={name} emojis={profile?.emojis} /></span>
                   </span>
-                  {text && <span className="trending-text">{text}</span>}
+                  {/* Custom emoji (NIP-30) drawn as the pictures they are, as in the
+                      feed — written out plain they were a bare :shortcode: */}
+                  {text && <EmojiText text={text} emojis={customEmojiMap(note.event.tags)} className="trending-text" />}
                   <span className="trending-stats">
                     <span title={state?.reference ? t('Well-known nostr users who took notice of it') : t('People you follow who took notice of it')}>
                       {tn('{count} person', '{count} people', note.people)}
