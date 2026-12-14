@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { nip19 } from 'nostr-tools';
 import { isQuoteOf, directParentId, targetOfResponse } from '../utils/threads';
-import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot } from './botMute';
+import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent } from './botMute';
 import { NostrCrypto, CredentialManager, ExtensionManager } from './crypto';
 import { getRelayPool, RelayPool, DEFAULT_RELAYS, restRelay, isRelayResting } from './relay';
 import { replyTags } from './replyTags';
@@ -465,6 +465,14 @@ export class NostrCore {
         for (const [pk, authorEvents] of byAuthor) {
           EventCache.addProfile(this.mergeMetadataEvents(pk, authorEvents));
         }
+
+        // Every relay was asked and none had a profile: what these authors
+        // already said in front of us is looked at for link spam
+        const none = missing.filter(pk => !byAuthor.has(pk));
+        if (none.length > 0) {
+          markProfileless(none);
+          this.judgeSpam(EventCache.eventsBy(new Set(none)));
+        }
       } catch (error) {
         console.error('Failed to batch fetch profiles:', error);
       }
@@ -771,6 +779,19 @@ export class NostrCore {
       this.listCacheKey(EVENT_KINDS.MUTE_LIST, ownPubkey)
     );
     return new Set((stored?.tags || []).filter(t => t[0] === 'p' && t[1]).map(t => t[1]));
+  }
+
+  /**
+   * Hide the authors of these events that turn out to be link spam from an
+   * account with no profile (see botMute). Safe to call with anything.
+   */
+  static judgeSpam(events: NostrEventSigned[]): void {
+    let found = false;
+    const follows = () => this.getCachedFollowedAccounts();
+    for (const event of events) {
+      if (noteSpamEvent(event, follows)) found = true;
+    }
+    if (found) this.announceMutes();
   }
 
   /** Something changed what is hidden — the bot settings — so say so */
@@ -3553,6 +3574,15 @@ export class EventCache {
 
   /** Bounded like the events are: an hour's reading meets a lot of people */
   private static readonly MAX_PROFILES = 1500;
+
+  /** What these authors have said, among the events held in memory */
+  static eventsBy(authors: Set<string>): NostrEventSigned[] {
+    const found: NostrEventSigned[] = [];
+    for (const event of this.cache.values()) {
+      if (authors.has(event.pubkey)) found.push(event);
+    }
+    return found;
+  }
 
   private static profiles(): Map<string, UserProfile> {
     if (!this.profileCache) {

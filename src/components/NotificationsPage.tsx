@@ -278,6 +278,8 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
         EventCache.addEvent(notification.event);
       }
     }
+    // Link spam from an account with no profile, when that is already known
+    NostrCore.judgeSpam(incoming.map(n => n.event));
     setNotifications(prev => {
       const byId = new Map(prev.map(n => [n.id, n]));
       for (const notification of incoming) byId.set(notification.id, notification);

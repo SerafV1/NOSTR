@@ -1,5 +1,5 @@
 import { CredentialManager } from './crypto';
-import { UserProfile } from '../types';
+import { NostrEventSigned, UserProfile } from '../types';
 
 /**
  * Bots, kept out of sight without being muted one by one.
@@ -19,13 +19,22 @@ interface BotSettings {
   enabled: boolean;
   /** Also names that call themselves a bot, for bots that do not say so in the profile */
   byName: boolean;
+  /**
+   * Accounts with no profile at all that reply or mention with a link. The
+   * spam that actually arrives does not say it is a bot: four accounts with
+   * no profile, eighty to a hundred and forty identical replies each, every
+   * one a link to a fake airdrop under whatever note it lands on.
+   */
+  spam: boolean;
   /** pubkey → name when hidden, for the settings page */
   hidden: Record<string, string>;
   /** Let through by hand */
   allowed: string[];
+  /** Why each was hidden, where it was not the profile saying so */
+  why?: Record<string, string>;
 }
 
-const DEFAULTS: BotSettings = { enabled: true, byName: false, hidden: {}, allowed: [] };
+const DEFAULTS: BotSettings = { enabled: true, byName: false, spam: true, hidden: {}, allowed: [] };
 
 const keyFor = (pubkey: string) => `razr_bot_mute_${pubkey}`;
 
@@ -82,6 +91,7 @@ export function noteProfile(profile: UserProfile, follows: () => string[]): bool
   if (!settings.enabled || !profile?.pubkey) return false;
   if (profile.pubkey in settings.hidden || settings.allowed.includes(profile.pubkey)) return false;
   if (profile.pubkey === CredentialManager.getPublicKey()) return false;
+  markHasProfile(profile.pubkey);
   if (!looksLikeBot(profile, settings.byName)) return false;
   if (follows().includes(profile.pubkey)) return false;
   writeBotSettings({
@@ -91,7 +101,70 @@ export function noteProfile(profile: UserProfile, follows: () => string[]): bool
   return true;
 }
 
-export function setBotMuting(changes: Partial<Pick<BotSettings, 'enabled' | 'byName'>>): void {
+/**
+ * Authors a profile fetch came back empty for. Kept for this visit only: a
+ * relay that did not answer is not proof, so it is never stored.
+ */
+const profileless = new Set<string>();
+
+export function markProfileless(pubkeys: string[]): void {
+  for (const pubkey of pubkeys) profileless.add(pubkey);
+}
+
+export function markHasProfile(pubkey: string): void {
+  profileless.delete(pubkey);
+}
+
+const LINK = /https?:\/\/\S+/i;
+
+/**
+ * A word written in Latin letters with a lookalike from another alphabet
+ * slipped in — "EТhereum", "addresЅ", "qualifУ" — so a filter looking for
+ * the word does not find it. A Serbian word is all Cyrillic or all Latin;
+ * only something hiding mixes the two inside one word.
+ */
+const LOOKALIKE = /[\u0370-\u03FF\u0400-\u04FF\u0530-\u058F\u13A0-\u13FF]/;
+const disguised = (text: string): boolean =>
+  text.split(/[^\p{L}]+/u).some(word => /[A-Za-z]/.test(word) && LOOKALIKE.test(word));
+
+/** What the wallet-draining replies say, every one of them */
+const SCAM = /airdrop|giveaway|eligib|qualif|allocation|reward pool|claim your|wallet snapshot|distribution is live|verify your (wallet|on-chain)/i;
+
+/**
+ * A reply or mention with a link that is spam: from an account with no
+ * profile, in disguised letters, or in the words the wallet scams use.
+ * True when it made that account newly hidden.
+ */
+export function noteSpamEvent(event: NostrEventSigned, follows: () => string[]): boolean {
+  const settings = readBotSettings();
+  if (!settings.enabled || !settings.spam) return false;
+  const author = event.pubkey;
+  if (author in settings.hidden || settings.allowed.includes(author)) return false;
+  if (author === CredentialManager.getPublicKey()) return false;
+  if (event.kind !== 1 && event.kind !== 1111) return false;
+  const text = event.content || '';
+  if (!LINK.test(text)) return false;
+  // Aimed at somebody: a reply, a mention — not a note posted on its own
+  if (!event.tags.some(t => t[0] === 'e' || t[0] === 'p')) return false;
+
+  const why = profileless.has(author)
+    ? 'no profile, replies with links'
+    : disguised(text)
+      ? 'disguised letters, replies with links'
+      : SCAM.test(text)
+        ? 'wallet / airdrop scam replies'
+        : null;
+  if (!why) return false;
+  if (follows().includes(author)) return false;
+  writeBotSettings({
+    ...settings,
+    hidden: { ...settings.hidden, [author]: '' },
+    why: { ...(settings.why || {}), [author]: why }
+  });
+  return true;
+}
+
+export function setBotMuting(changes: Partial<Pick<BotSettings, 'enabled' | 'byName' | 'spam'>>): void {
   writeBotSettings({ ...readBotSettings(), ...changes });
 }
 

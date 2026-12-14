@@ -196,6 +196,10 @@ const NotePage: React.FC<NotePageProps> = ({ noteId, relaysConnected, onNavigate
         // relay used to hold up the whole page while it was waited for.
         const addReplies = (found: NostrEventSigned[]) => {
           if (found.length === 0) return;
+          // Link spam from an account with no profile goes the way a mute
+          // does, whichever of the reply and the empty profile comes first
+          for (const reply of found) EventCache.addEvent(reply);
+          NostrCore.judgeSpam(found);
           setReplies(prev => {
             const byId = new Map(prev.map(reply => [reply.id, reply]));
             for (const reply of found) byId.set(reply.id, reply);

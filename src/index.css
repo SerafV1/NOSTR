@@ -10319,3 +10319,9 @@ body:has(.live-chat-dock) .inline-stream-playing.docked {
   margin-left: 0;
   margin-top: 4px;
 }
+
+.bot-why {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}

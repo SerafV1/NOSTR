@@ -33,7 +33,7 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relaysConnected, everyone.length]);
 
-  const change = (changes: { enabled?: boolean; byName?: boolean }) => {
+  const change = (changes: { enabled?: boolean; byName?: boolean; spam?: boolean }) => {
     setBotMuting(changes);
     if (changes.enabled !== false) NostrCore.scanKnownProfilesForBots();
     else NostrCore.refreshMutes();
@@ -68,7 +68,10 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
           {profile?.picture
             ? <Pic src={profile.picture} className="muted-avatar" width={40} height={40} />
             : <span className="muted-avatar-placeholder">{name.charAt(0).toUpperCase()}</span>}
-          <span className="muted-name"><EmojiText text={name} emojis={profile?.emojis} /></span>
+          <span className="muted-name">
+            <EmojiText text={name} emojis={profile?.emojis} />
+            {settings.why?.[pubkey] && <span className="bot-why">{settings.why[pubkey]}</span>}
+          </span>
         </span>
         {action}
       </div>
@@ -97,6 +100,19 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
         />
         Also hide accounts whose name ends in “bot”
         <span className="bot-option-hint">for bots that do not say so in their profile — may catch a person now and then</span>
+      </label>
+      <label className={`bot-option ${settings.enabled ? '' : 'disabled'}`}>
+        <input
+          type="checkbox"
+          checked={settings.spam}
+          disabled={!settings.enabled}
+          onChange={e => change({ spam: e.target.checked })}
+        />
+        Also hide link spam in replies
+        <span className="bot-option-hint">
+          a reply or mention with a link, from an account with no profile, written in disguised letters
+          (“EТhereum”), or in the words wallet scams use (airdrop, eligibility, claim your allocation)
+        </span>
       </label>
 
       {settings.enabled && (
