@@ -22,6 +22,7 @@ import {
 } from '../nostr/notifications';
 import { formatDate, formatAddress } from '../utils/helpers';
 import RichText from './RichText';
+import { isBeingChecked } from '../nostr/botMute';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
 import Thumbnail from './Thumbnail';
@@ -253,7 +254,9 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
       // Replies found to be other people answering each other are judged
       // while the list is fetched — after what was kept from last time is
       // already on screen — so they are taken out here too
-      const heard = dropThreadChatter(pubkey, dropMuted(notifications));
+      const heard = dropThreadChatter(pubkey, dropMuted(notifications))
+        // Being looked at for a bot right now: shown once it is cleared
+        .filter(n => !isBeingChecked(notificationActor(n.event)));
       return followsOnly ? dropStrangers(heard, follows) : heard;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

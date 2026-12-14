@@ -149,17 +149,23 @@ export function noteSpamEvent(event: NostrEventSigned, follows: () => string[]):
   if (author === CredentialManager.getPublicKey()) return false;
   if (event.kind !== 1 && event.kind !== 1111) return false;
   const text = event.content || '';
-  if (!LINK.test(text)) return false;
   // Aimed at somebody: a reply, a mention — not a note posted on its own
   if (!event.tags.some(t => t[0] === 'e' || t[0] === 'p')) return false;
+  const link = LINK.test(text);
+  // An advertisement that says so in its own tags, sent to you
+  const advert = event.tags.some(t => t[0] === 't' && /^(ad|ads|advert|advertisement|promo|promotion|sponsored)$/i.test(t[1] || ''));
 
-  const why = profileless.has(author)
-    ? 'no profile, replies with links'
-    : disguised(text)
-      ? 'disguised letters, replies with links'
-      : SCAM.test(text)
-        ? 'wallet / airdrop scam replies'
-        : null;
+  const why = advert
+    ? 'advertising mentions'
+    : !link
+      ? null
+      : profileless.has(author)
+        ? 'no profile, replies with links'
+        : disguised(text)
+          ? 'disguised letters, replies with links'
+          : SCAM.test(text)
+            ? 'wallet / airdrop scam replies'
+            : null;
   if (!why) return false;
   if (follows().includes(author)) return false;
   writeBotSettings({
@@ -183,12 +189,22 @@ export function worthLookingAt(event: NostrEventSigned, follows: () => string[])
   if (lookedAt.has(author) || author in settings.hidden || settings.allowed.includes(author)) return false;
   if (author === CredentialManager.getPublicKey()) return false;
   if (event.kind !== 1 && event.kind !== 1111) return false;
-  if (!LINK.test(event.content || '')) return false;
-  if (!event.tags.some(t => t[0] === 'e')) return false;
+  if (!event.tags.some(t => t[0] === 'e' || t[0] === 'p')) return false;
+  // Something a bot would bring: a link, a picture, or no face at all
+  const carries = LINK.test(event.content || '')
+    || event.tags.some(t => t[0] === 'imeta')
+    || profileless.has(author);
+  if (!carries) return false;
   if (follows().includes(author)) return false;
   lookedAt.add(author);
   return true;
 }
+
+/** Accounts being looked at right now — kept off screen until the answer is in */
+const checking = new Set<string>();
+export const startChecking = (pubkey: string): void => { checking.add(pubkey); };
+export const doneChecking = (pubkey: string): void => { checking.delete(pubkey); };
+export const isBeingChecked = (pubkey: string): boolean => checking.has(pubkey);
 
 /**
  * Whether these, an account's latest notes, are a reply bot at work: the
@@ -198,6 +214,21 @@ export function worthLookingAt(event: NostrEventSigned, follows: () => string[])
  * shares a link in a few replies is nowhere near this.
  */
 export function isReplyFlood(notes: NostrEventSigned[]): string | null {
+  // The same words sent to one person after another: measured, forty copies
+  // of one Chinese "resources updated, click to view", each naming someone
+  // else, from an account with no profile
+  const aimed = notes.filter(n => n.tags.some(t => t[0] === 'e' || t[0] === 'p'));
+  const byText = new Map<string, Set<string>>();
+  for (const note of aimed) {
+    const text = (note.content || '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (text.length < 8) continue;
+    const people = byText.get(text) || new Set<string>();
+    for (const t of note.tags) if (t[0] === 'p' && t[1]) people.add(t[1]);
+    byText.set(text, people);
+  }
+  const widest = Math.max(0, ...[...byText.values()].map(p => p.size));
+  if (widest >= 5) return `same message sent to ${widest} people`;
+
   const linkReplies = notes.filter(n =>
     n.tags.some(t => t[0] === 'e') && LINK.test(n.content || ''));
   if (linkReplies.length < 8) return null;

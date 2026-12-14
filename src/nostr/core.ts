@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { nip19 } from 'nostr-tools';
 import { isQuoteOf, directParentId, targetOfResponse } from '../utils/threads';
-import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings, worthLookingAt, isReplyFlood, hideAs } from './botMute';
+import { hiddenBots, noteProfile as noteBotProfile, allowBot, isHiddenBot, markProfileless, noteSpamEvent, readBotSettings, worthLookingAt, isReplyFlood, hideAs, startChecking, doneChecking } from './botMute';
 import { NostrCrypto, CredentialManager, ExtensionManager } from './crypto';
 import { getRelayPool, RelayPool, DEFAULT_RELAYS, restRelay, isRelayResting } from './relay';
 import { replyTags } from './replyTags';
@@ -801,6 +801,10 @@ export class NostrCore {
 
   /** One look at an account's latest notes, for the reply bots the words do not give away */
   private static async lookForReplyFlood(pubkey: string): Promise<void> {
+    startChecking(pubkey);
+    // Off screen while being looked at, so a bot is not seen for the few
+    // seconds the look takes
+    this.announceMutes();
     try {
       const notes = await getRelayPool().fetchEvents([
         { kinds: [EVENT_KINDS.TEXT_NOTE], authors: [pubkey], limit: 20 }
@@ -817,6 +821,9 @@ export class NostrCore {
       }
     } catch {
       // Not looked at this time; it stays as it is
+    } finally {
+      doneChecking(pubkey);
+      this.announceMutes();
     }
   }
 
