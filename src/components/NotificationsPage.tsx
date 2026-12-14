@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { NostrEventSigned, UserProfile, EVENT_KINDS } from '../types';
-import { NostrCore, EventCache } from '../nostr/core';
+import { NostrCore, EventCache, PersistentCache } from '../nostr/core';
 import {
   NotificationCore,
   NotificationStore,
@@ -254,20 +254,31 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
    * deleted after it reached you went on being a notification here for as
    * long as it was kept, while the relays no longer had it to open.
    */
-  const [deleted, setDeleted] = useState<Set<string>>(new Set());
+  // Remembered, so a reload does not show them again while the relays are
+  // asked a second time
+  const deletedKey = `notifications_deleted_${pubkey}`;
+  const [deleted, setDeleted] = useState<Set<string>>(
+    () => new Set(PersistentCache.get<string[]>(deletedKey) || [])
+  );
   const checkedForDeletion = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (!relaysConnected) return;
-    const fresh = notifications.map(n => n.event).filter(e => !checkedForDeletion.current.has(e.id));
+    const fresh = notifications.map(n => n.event).filter(e => !checkedForDeletion.current.has(e.id) && !deleted.has(e.id));
     if (fresh.length === 0) return;
     const timer = setTimeout(() => {
       // Marked once actually asked, not when a quick change cancelled it
       fresh.forEach(e => checkedForDeletion.current.add(e.id));
       NostrCore.fetchDeletedIds(fresh).then(found => {
-        if (found.size > 0) setDeleted(prev => new Set([...prev, ...found]));
+        if (found.size === 0) return;
+        setDeleted(prev => {
+          const next = new Set([...prev, ...found]);
+          PersistentCache.set(deletedKey, [...next].slice(-500));
+          return next;
+        });
       });
-    }, 1500);
+    }, 300);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notifications, relaysConnected]);
 
   const shown = useMemo(
