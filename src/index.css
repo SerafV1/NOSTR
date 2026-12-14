@@ -10426,3 +10426,30 @@ body:has(.live-chat-dock) .inline-stream-playing.docked {
   color: var(--error-color);
   margin-top: var(--spacing-sm);
 }
+
+.bot-pick {
+  margin-right: 10px;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.bot-on-list {
+  margin-right: 10px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.bot-publish {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.bot-settings .muted-person {
+  flex: 1;
+  min-width: 0;
+}

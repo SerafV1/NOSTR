@@ -14,9 +14,15 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
   const [settings, setSettings] = useState(() => readBotSettings());
   const [profiles, setProfiles] = useState<Map<string, UserProfile>>(new Map());
   const [adding, setAdding] = useState(false);
+  // Which of the hidden ones to put on the nostr mute list
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [onList, setOnList] = useState<Set<string>>(() => NostrCore.getMuteListPubkeys());
   const [note, setNote] = useState('');
 
-  const reload = () => setSettings({ ...readBotSettings() });
+  const reload = () => {
+    setSettings({ ...readBotSettings() });
+    setOnList(NostrCore.getMuteListPubkeys());
+  };
 
   useEffect(() => {
     // Bots met on an earlier visit are in storage, not yet looked at
@@ -44,11 +50,22 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
   const hidden = everyone.filter(pk => !allowed.has(pk));
   const letThrough = everyone.filter(pk => allowed.has(pk));
 
+  const pickable = hidden.filter(pk => !onList.has(pk));
+  const toggle = (pubkey: string) => setPicked(current => {
+    const next = new Set(current);
+    if (next.has(pubkey)) next.delete(pubkey); else next.add(pubkey);
+    return next;
+  });
+
   const addToMuteList = async () => {
+    const chosen = pickable.filter(pk => picked.has(pk));
+    if (chosen.length === 0) return;
     setAdding(true);
     setNote('');
     try {
-      const added = await NostrCore.restoreMutes(hidden);
+      const added = await NostrCore.restoreMutes(chosen);
+      setPicked(new Set());
+      reload();
       setNote(added > 0
         ? `${added} added to your nostr mute list — other clients will hide them too.`
         : 'They are all on your mute list already.');
@@ -59,11 +76,22 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
     }
   };
 
-  const row = (pubkey: string, action: React.ReactNode) => {
+  const row = (pubkey: string, action: React.ReactNode, pick?: boolean) => {
     const profile = profiles.get(pubkey);
     const name = profile?.display_name || profile?.name || settings.hidden[pubkey] || formatAddress(pubkey);
     return (
       <div key={pubkey} className="muted-row">
+        {pick && (
+          onList.has(pubkey)
+            ? <span className="bot-on-list" title="Already on your nostr mute list">✓ muted</span>
+            : <input
+                type="checkbox"
+                className="bot-pick"
+                checked={picked.has(pubkey)}
+                onChange={() => toggle(pubkey)}
+                title="Pick for your nostr mute list"
+              />
+        )}
         <span className="muted-person">
           {profile?.picture
             ? <Pic src={profile.picture} className="muted-avatar" width={40} height={40} />
@@ -140,12 +168,28 @@ const BotSettings: React.FC<{ relaysConnected: boolean }> = ({ relaysConnected }
                   <button type="button" className="btn btn-secondary btn-small" onClick={() => { allowBot(pk); NostrCore.refreshMutes(); reload(); }}>
                     Let through
                   </button>
-                )))}
+                ), true))}
               </div>
-              <button type="button" className="btn btn-secondary btn-small bot-publish" onClick={addToMuteList} disabled={adding}>
-                {adding ? 'Adding…' : 'Add them to my nostr mute list'}
-              </button>
-              <p className="bot-option-hint">So other clients hide them too. One signature.</p>
+              {pickable.length > 0 && (
+                <div className="bot-publish">
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => setPicked(picked.size === pickable.length ? new Set() : new Set(pickable))}
+                  >
+                    {picked.size === pickable.length ? 'Pick none' : 'Pick all'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-small"
+                    onClick={addToMuteList}
+                    disabled={adding || picked.size === 0}
+                  >
+                    {adding ? 'Adding…' : `Add ${picked.size || ''} picked to my nostr mute list`.replace('  ', ' ')}
+                  </button>
+                </div>
+              )}
+              <p className="bot-option-hint">Tick the ones other clients should hide too. One signature for all of them.</p>
               {note && <p className="settings-description">{note}</p>}
             </>
           )}
