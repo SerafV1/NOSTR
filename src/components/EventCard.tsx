@@ -32,6 +32,7 @@ import QuotedNoteCard from './QuotedNoteCard';
 import LinkPreviewCard from './LinkPreviewCard';
 import EmojiPicker from './EmojiPicker';
 import ZapButton from './ZapButton';
+import WotBadge from './WotBadge';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
 import { useAnchoredPopup } from '../hooks/useAnchoredPopup';
@@ -783,6 +784,7 @@ const EventCardBody: React.FC<EventCardProps> = ({
             )}
           </ProfileHoverCard>
           <div className="author-details">
+            <div className="author-name-row">
             <ProfileHoverCard
               pubkey={event.pubkey}
               profile={profile}
@@ -796,6 +798,8 @@ const EventCardBody: React.FC<EventCardProps> = ({
                 <EmojiText text={displayName} emojis={profile?.emojis} />
               </button>
             </ProfileHoverCard>
+            <WotBadge pubkey={event.pubkey} />
+            </div>
             <div className="author-handle">
               {profile?.nip05
                 ? <Nip05Handle nip05={profile.nip05} pubkey={event.pubkey} />

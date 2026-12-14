@@ -11,6 +11,7 @@ import QuotedNoteCard from './QuotedNoteCard';
 import EditProfileForm from './EditProfileForm';
 import ZapButton from './ZapButton';
 import Nip05Handle from './Nip05Handle';
+import WotBadge from './WotBadge';
 import EmojiText from './EmojiText';
 import ProfileHoverCard from './ProfileHoverCard';
 import Thumbnail from './Thumbnail';
@@ -764,6 +765,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({
               <h1 className="profile-name">
                 <EmojiText text={displayName} emojis={profile.emojis} />
               </h1>
+              <WotBadge pubkey={profile.pubkey} long />
               {profile.nip05 && (
                 <p className="profile-nip05">
                   <Nip05Handle nip05={profile.nip05} pubkey={profile.pubkey} />

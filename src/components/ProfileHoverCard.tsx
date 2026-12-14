@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import WotBadge from './WotBadge';
 import EmojiText from './EmojiText';
 import Nip05Handle from './Nip05Handle';
 import { UserProfile } from '../types';
@@ -285,6 +286,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({
                   ? <Nip05Handle nip05={profile.nip05} pubkey={pubkey} />
                   : handle}
               </span>
+              <WotBadge pubkey={pubkey} long />
             </span>
           </button>
 

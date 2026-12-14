@@ -23,6 +23,7 @@ import {
 import { formatDate, formatAddress } from '../utils/helpers';
 import RichText from './RichText';
 import { isBeingChecked } from '../nostr/botMute';
+import WotBadge from './WotBadge';
 import EmojiText from './EmojiText';
 import Pic from './Pic';
 import Thumbnail from './Thumbnail';
@@ -688,6 +689,7 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({
                       <EmojiText text={displayName} emojis={profile?.emojis} />
                     </button>
                   </ProfileHoverCard>{' '}
+                  <WotBadge pubkey={actor} />{' '}
                   {isThreadChatter(pubkey, notification.id) ? (
                     // Not about anything of yours: said as what it is
                     <span className="notification-thread-label">

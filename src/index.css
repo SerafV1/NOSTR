@@ -10453,3 +10453,50 @@ body:has(.live-chat-dock) .inline-stream-playing.docked {
   flex: 1;
   min-width: 0;
 }
+
+/* Web of trust: how many of the people you follow follow this one */
+.author-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wot-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.wot-badge.wot-none {
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+}
+
+.wot-badge.wot-low {
+  color: #d9a441;
+  background: rgba(217, 164, 65, 0.12);
+}
+
+.wot-badge.wot-mid {
+  color: #7fb3ff;
+  background: rgba(127, 179, 255, 0.12);
+}
+
+.wot-badge.wot-high {
+  color: #5fd38d;
+  background: rgba(95, 211, 141, 0.14);
+}
+
+.hover-card-names .wot-badge,
+.profile-info > .wot-badge {
+  align-self: flex-start;
+  margin-top: 4px;
+}
